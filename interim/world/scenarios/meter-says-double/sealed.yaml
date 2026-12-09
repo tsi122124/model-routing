@@ -4,7 +4,7 @@ faults:
     mechanism: renamed-field-read-as-default
     visibility: silent
     params: {}
-    inject_at: {t_virtual_ms: 0}
+    inject_at: {t_virtual_ms: 2460000}
 
 answer_key:
   root_causes: [{component_id: meter-ingest, mechanism: renamed-field-read-as-default}]
