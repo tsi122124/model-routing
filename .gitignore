@@ -1,0 +1,5 @@
+.env
+node_modules/
+sandbox/
+__pycache__/
+.venv/
