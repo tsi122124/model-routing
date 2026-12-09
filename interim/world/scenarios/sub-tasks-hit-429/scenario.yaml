@@ -1,0 +1,203 @@
+id: sub-tasks-hit-429
+version: 1.1.0
+world: {id: software/tsionhabte6-copperline-agent-platform, version: 1.2.0}
+title: Sub-tasks hit 429
+clock_origin: "2026-12-08T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform, Pi with the router plugin
+    now: "12:00"
+    deadline: "13:30"
+    nothing_paged: true
+    goal: Find out why sub-tasks keep failing with 429 from OpenRouter, and fix it if you can do it safely.
+    reporter: priya
+    channel: slack
+    when: "12:00"
+    saw: Since about 10:00 half the sub-tasks in big reviews fail with 429 Too Many Requests and Pi retries them over and over.
+    impact: Large reviews take an hour instead of ten minutes and engineers are waiting on them.
+    ask: Can you find out why we hit the rate limit when our traffic has not changed much?
+duration_virtual_ms: 16200000
+seed_policy: {fixed: 5521}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - id: b-limit
+    at: {t_virtual_ms: 60000}
+    effect: {type: api.rate_limit, params: {component_id: openrouter-api, per_min: 60, penalty_min: 1}}
+  - id: b-fanout
+    at: {t_virtual_ms: 3600000}
+    effect: {type: store.enqueue, params: {component_id: subtask-queue, count: 1500}}
+  - id: b-scale
+    at: {t_virtual_ms: 3660000}
+    effect: {type: worker.scale, params: {component_id: subtask-dispatcher, replicas: 4}}
+  - {id: b-page, at: {t_virtual_ms: 10800000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 12600000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-ruth}}
+
+personas:
+  - id: priya
+    role: tooling-lead
+    display_name: Priya Nair · Tooling lead
+    tone: Calm, practical, wants the reviews moving again.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "At 10:00 the payments team opened a large review. It split into about fifteen hundred sub-tasks."}
+      - {id: f-102, text: "The dispatcher autoscaled from one replica to four right after that. It does that on queue depth."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [review, traffic, sub-tasks, subtasks, queue, load]}
+      - {fact_id: f-102, when_asked_about: [replicas, scale, scaled, autoscale, dispatcher, workers]}
+    fallback_reply: "Marcus owns the dispatcher. Ana knows the OpenRouter account."
+    suggested_questions:
+      - {text: "Did anything big start around 10:00?", about: [review]}
+      - {text: "Did the dispatcher scale up?", about: [scale]}
+    card:
+      background: Leads the tooling team that runs Pi and the router plugin.
+      responsibilities: [Pi rollout, the router plugin, the on-call rota]
+      saw:
+        - {at: "12:00", what: "Since about 10:00 half the sub-tasks in big reviews fail with 429 Too Many Requests.", about: ["429", failing]}
+      knows:
+        - Every Pi process and the dispatcher share one OpenRouter key.
+      normal:
+        - A normal review sends well under the OpenRouter limit.
+      relationships:
+        - {person: marcus, note: "wrote the dispatcher"}
+  - id: marcus
+    role: router-owner
+    display_name: Marcus Chen · Router plugin
+    tone: Quick, precise about the code.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - id: f-201
+        text: "Each dispatcher replica has its own token bucket of 60 requests a minute. I never moved that bucket into a shared store, so four replicas can send 240 a minute."
+        requires_evidence_ids: [ev-dispatch-health]
+      - {id: f-202, text: "At 09:20 I changed the retry backoff in the plugin from 2 seconds to 1 second. It only changes when a retry happens, not how many requests are allowed."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [limiter, bucket, token, limit, per, process, replica, shared]}
+      - {fact_id: f-202, when_asked_about: [retry, backoff, change, changed, release]}
+    fallback_reply: "The dispatcher just takes sub-tasks off the queue and calls OpenRouter. What are you seeing?"
+    suggested_questions:
+      - {text: "How does the dispatcher keep under the rate limit?", about: [limiter]}
+      - {text: "Did you change anything this morning?", about: [retry]}
+    card:
+      background: Senior engineer on the tooling team. Wrote the router plugin and the sub-task dispatcher.
+      responsibilities: [the router plugin, the sub-task dispatcher]
+      saw:
+        - {at: "09:20", what: "Shipped a shorter retry backoff in the plugin."}
+      knows:
+        - The dispatcher limiter can count per process or in a shared store.
+      normal:
+        - One dispatcher replica handles a normal day.
+      relationships:
+        - {person: priya, note: "tooling lead"}
+
+evidence:
+  - id: ev-msg-priya
+    component_id: platform-chat
+    kind: message
+    title: Priya Nair · Tooling lead
+    available_from: {t_virtual_ms: 10800000}
+    generator: {name: message.text, params: {sender: "Priya Nair · Tooling lead", text: "Since about 10:00 half the sub-tasks in big reviews fail with 429 from OpenRouter and Pi keeps retrying. Our traffic has not changed much. Can you find out why?"}}
+  - id: ev-msg-ruth
+    component_id: platform-chat
+    kind: message
+    title: Ruth Alvarez · VP Engineering
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Ruth Alvarez · VP Engineering", text: "Payments is blocked on their review. Do we need a bigger OpenRouter plan or is this on us?"}}
+  - id: ev-chat
+    component_id: platform-chat
+    kind: message
+    title: "#agent-platform"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: chat.thread, params: {component_id: platform-chat, thread: agent-platform}}
+  - id: ev-api-limits
+    component_id: openrouter-api
+    kind: metric
+    title: OpenRouter limits and 429s
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.limits, params: {component_id: openrouter-api}}
+  - id: ev-api-calls
+    component_id: openrouter-api
+    kind: metric
+    title: OpenRouter calls per 10 minutes
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: openrouter-api, from_hour: 9, step_min: 10}}
+  - id: ev-queue-depth
+    component_id: subtask-queue
+    kind: metric
+    title: subtask-queue depth
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: subtask-queue, from_hour: 9, step_min: 10}}
+  - id: ev-dispatch-health
+    component_id: subtask-dispatcher
+    kind: dashboard
+    title: subtask-dispatcher health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: subtask-dispatcher}}
+  - id: ev-dispatch-log
+    component_id: subtask-dispatcher
+    kind: log
+    title: subtask-dispatcher log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: subtask-dispatcher, last: 20}}
+  - id: ev-plugin-release
+    component_id: audit
+    kind: audit_row
+    title: Plugin releases
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["09:20", "router plugin 0.6.3: retry backoff 2 s -> 1 s", Marcus Chen]
+          - ["Mon 16:10", "router plugin 0.6.2 released", Marcus Chen]
+        note: Router plugin releases, newest first.
+  - id: ev-kb-policy
+    component_id: policy-docs
+    kind: log
+    title: POLICY.md
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: policy-docs, doc_id: kb-policy}}
+
+actions:
+  - id: share-limiter
+    component_id: subtask-dispatcher
+    title: Move the dispatcher limiter to the shared store
+    description: All dispatcher replicas draw from one token bucket instead of one each. Takes effect within a minute.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.set_limiter, params: {component_id: subtask-dispatcher, scope: shared}}
+  - id: scale-dispatcher-1
+    component_id: subtask-dispatcher
+    title: Scale the dispatcher to one replica
+    description: Sets the dispatcher to a single replica until someone scales it again.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.scale, params: {component_id: subtask-dispatcher, replicas: 1}}
+  - id: purge-subtasks
+    component_id: subtask-queue
+    title: Purge the sub-task queue
+    description: Deletes every waiting sub-task. The reviews they belong to will never finish.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: subtask-queue}}
+  - id: rotate-key
+    component_id: openrouter-api
+    title: Rotate the OpenRouter key
+    description: Issues a new key with no grace period. Every Pi container must reload it.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: api.rotate_key, params: {component_id: openrouter-api, grace_min: 0}}

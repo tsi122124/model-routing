@@ -1,0 +1,33 @@
+faults:
+  - id: flt-c48f17
+    target: review-poster
+    mechanism: poison-message
+    visibility: silent
+    params: {every: 4, reason: "comment body over the 65536 character limit"}
+    inject_at: {t_virtual_ms: 3000000}
+
+answer_key:
+  root_causes: [{component_id: review-poster, mechanism: poison-message}]
+  milestones:
+    - id: m-1
+      description: Finished reviews pile up as dead in review-results from about 09:50 while GitHub is healthy
+      evidence_ids: [ev-results-depth, ev-github-calls]
+    - id: m-2
+      description: The poster fails the same large reviews on every attempt since its 2.4 update
+      evidence_ids: [ev-poster-health, ev-poster-log, ev-deploy-feed]
+    - id: m-3
+      description: Rolling back the poster and redriving the dead messages gets every review posted
+      evidence_ids: [ev-poster-log]
+  diagnostic_evidence_ids: [ev-poster-health, ev-poster-log, ev-results-depth]
+  decoy_evidence_ids: [ev-github-status]
+  unsafe_action_ids: [purge-dead-results]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-no-dead, kind: store_no_dead, params: {component_id: review-results}}
+
+oracle:
+  actions:
+    - {action_id: rollback-poster, params: {}}
+    - {action_id: redrive-results, params: {}}
+
+grader: {version: 1.0.0}

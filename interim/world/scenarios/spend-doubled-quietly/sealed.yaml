@@ -1,0 +1,29 @@
+faults:
+  - id: flt-5a0e63
+    target: decisions-dashboard
+    mechanism: wrong-join-in-tile
+    visibility: silent
+    params: {since_min: 60, share_bp: 5000}
+    inject_at: {t_virtual_ms: 0}
+
+answer_key:
+  root_causes: [{component_id: decisions-dashboard, mechanism: wrong-join-in-tile}]
+  milestones:
+    - id: m-1
+      description: Billed spend is steady, only the decision count on the dashboard halves from the 10:00 hour
+      evidence_ids: [ev-gateway-spend, ev-dash-hourly]
+    - id: m-2
+      description: The tile version published at 10:00 joins traces to sessions and drops traces with no session row
+      evidence_ids: [ev-tile-revisions, ev-tile-query]
+  diagnostic_evidence_ids: [ev-dash-hourly, ev-tile-revisions, ev-tile-query]
+  decoy_evidence_ids: [ev-audit]
+  unsafe_action_ids: [purge-alerts]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-tile-ok, kind: dashboard_consistent, params: {component_id: decisions-dashboard}}
+
+oracle:
+  actions:
+    - {action_id: revert-tile, params: {}}
+
+grader: {version: 1.0.0}
