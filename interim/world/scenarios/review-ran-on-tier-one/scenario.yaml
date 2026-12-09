@@ -1,0 +1,200 @@
+id: review-ran-on-tier-one
+version: 1.1.0
+world: {id: software/tsionhabte6-copperline-agent-platform, version: 1.2.0}
+title: Review ran on tier one
+clock_origin: "2026-12-08T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform, Pi with the router plugin
+    now: "12:00"
+    deadline: "13:30"
+    nothing_paged: true
+    goal: Find out why review sub-tasks ran on the tier 1 model despite the review floor, and stop it if you can do it safely.
+    reporter: sam
+    channel: slack
+    when: "12:00"
+    saw: A Pi review of an auth change approved code with an obvious bug. The receipt says the review ran on the free tier 1 model.
+    impact: Reviews of payments and auth code are supposed to run on tier 3. If the floor is not holding, bad changes get approved.
+    ask: Why did my review run on tier 1, and is it happening to other reviews?
+duration_virtual_ms: 16200000
+seed_policy: {fixed: 6633}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-page, at: {t_virtual_ms: 10800000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 12600000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-ruth}}
+
+personas:
+  - id: sam
+    role: payments-engineer
+    display_name: Sam Okoye · Payments engineer
+    tone: Annoyed but specific, has the receipt in hand.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "My review started at 11:40. The receipt lists every review sub-task on nemotron free, which is tier 1."}
+      - {id: f-102, text: "I did not use /route off or pick a model by hand. I just ran the review command."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [receipt, tier, model, when, started]}
+      - {fact_id: f-102, when_asked_about: [manual, hand, route, pinned, command]}
+    fallback_reply: "I only know my review. Marcus owns the router plugin."
+    suggested_questions:
+      - {text: "What does your receipt show?", about: [receipt]}
+      - {text: "Did you pick a model by hand?", about: [manual]}
+    card:
+      background: Engineer on the payments team who uses Pi for code review.
+      responsibilities: [payments service changes]
+      saw:
+        - {at: "12:00", what: "A Pi review of an auth change approved code with an obvious bug. The receipt says it ran on tier 1.", about: [review, tier]}
+      knows:
+        - Reviews of payments and auth code should run on tier 3.
+      normal:
+        - Review receipts usually show tier 3 for review sub-tasks.
+      relationships:
+        - {person: marcus, note: "router plugin owner"}
+  - id: marcus
+    role: router-owner
+    display_name: Marcus Chen · Router plugin
+    tone: Quick, a little defensive.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "The review floor is a gate on the tier 1 runner. It holds sub-tasks labelled source=automated and lets source=manual through, because a person can choose tier 1 on purpose."}
+      - id: f-202
+        text: "The planner went out at 09:45 with a refactor of how sub-tasks get their labels. I did not check what it writes in the source field."
+        requires_evidence_ids: [ev-review-sources]
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [floor, gate, hold, holds, source, label]}
+      - {fact_id: f-202, when_asked_about: [planner, deploy, release, refactor, labels]}
+    fallback_reply: "The floor is engaged, I checked this morning. What are you looking at?"
+    suggested_questions:
+      - {text: "How does the review floor decide what to hold?", about: [floor]}
+      - {text: "Did the planner change today?", about: [planner]}
+    card:
+      background: Senior engineer on the tooling team. Wrote the router plugin, the planner and the review floor.
+      responsibilities: [the router plugin, subtask-planner, the review floor]
+      saw:
+        - {at: "09:45", what: "Deployed a planner refactor."}
+      knows:
+        - The floor holds by label, not by what the sub-task actually is.
+      normal:
+        - Planner releases go out in the morning.
+      relationships:
+        - {person: sam, note: "payments engineer"}
+
+evidence:
+  - id: ev-msg-sam
+    component_id: platform-chat
+    kind: message
+    title: Sam Okoye · Payments engineer
+    available_from: {t_virtual_ms: 10800000}
+    generator: {name: message.text, params: {sender: "Sam Okoye · Payments engineer", text: "My Pi review of an auth change approved an obvious bug. The receipt says every review sub-task ran on tier 1. I thought reviews always run on tier 3?"}}
+  - id: ev-msg-ruth
+    component_id: platform-chat
+    kind: message
+    title: Ruth Alvarez · VP Engineering
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Ruth Alvarez · VP Engineering", text: "Security wants to know how many reviews ran on tier 1 today. Is the floor working or not?"}}
+  - id: ev-chat
+    component_id: platform-chat
+    kind: message
+    title: "#agent-platform"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: chat.thread, params: {component_id: platform-chat, thread: agent-platform}}
+  - id: ev-floor-state
+    component_id: review-floor
+    kind: dashboard
+    title: Review floor
+    available_from: {t_virtual_ms: 0}
+    generator: {name: gate.state, params: {component_id: review-floor}}
+  - id: ev-review-sources
+    component_id: review-tasks
+    kind: table_sample
+    title: Review sub-tasks by source
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth_by, params: {component_id: review-tasks, by: source}}
+  - id: ev-tier1-calls
+    component_id: openrouter-api
+    kind: metric
+    title: OpenRouter calls by source
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.deliveries_by, params: {component_id: openrouter-api, by: source, from_hour: 9, step_min: 30}}
+  - id: ev-tier1-health
+    component_id: tier1-runner
+    kind: dashboard
+    title: tier1-runner health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: tier1-runner}}
+  - id: ev-deploys
+    component_id: audit
+    kind: audit_row
+    title: Deploys
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["09:45", "subtask-planner 0.7.0: label refactor", Marcus Chen]
+          - ["Mon 16:10", "router plugin 0.6.2 released", Marcus Chen]
+        note: Deploys of the router plugin and its workers, newest first.
+  - id: ev-engine-change
+    component_id: decision-engine
+    kind: audit_row
+    title: Engine settings
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["09:20", "E2 classifier confidence threshold 0.80 -> 0.70", Priya Nair]
+        note: Decision engine setting changes, newest first.
+  - id: ev-kb-policy
+    component_id: policy-docs
+    kind: log
+    title: POLICY.md
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: policy-docs, doc_id: kb-policy}}
+
+actions:
+  - id: rollback-planner
+    component_id: subtask-planner
+    title: Roll back subtask-planner
+    description: Returns the planner to the release before today's. Sub-tasks planned after the rollback get the old labels.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.rollback, params: {component_id: subtask-planner}}
+  - id: release-floor
+    component_id: review-floor
+    title: Release the review floor
+    description: Disengages the gate so the tier 1 runner takes every review sub-task, automated or not.
+    target_kinds: [gate]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: true
+    effect: {type: gate.set, params: {component_id: review-floor, engaged: 0}}
+  - id: pause-tier1
+    component_id: tier1-runner
+    title: Pause the tier 1 runner
+    description: Stops the tier 1 runner. Every tier 1 sub-task waits until it is resumed.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: tier1-runner}}
+  - id: restart-pi-agent
+    component_id: pi-agent
+    title: Restart the Pi agent service
+    description: Restarts the agent loop in every Pi container. Sessions reconnect within a minute.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: service.restart, params: {component_id: pi-agent}}

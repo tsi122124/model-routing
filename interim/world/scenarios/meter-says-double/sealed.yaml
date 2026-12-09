@@ -1,0 +1,33 @@
+faults:
+  - id: flt-8d21a6
+    target: meter-ingest
+    mechanism: renamed-field-read-as-default
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 2460000}
+
+answer_key:
+  root_causes: [{component_id: meter-ingest, mechanism: renamed-field-read-as-default}]
+  milestones:
+    - id: m-1
+      description: Billed spend and request volume did not change, only the metered figure doubled from 10:00
+      evidence_ids: [ev-gateway-spend, ev-gateway-ok, ev-spend-hourly]
+    - id: m-2
+      description: Since 09:40 the relay passes v2 usage events, where cached input arrives under cache_read_tokens
+      evidence_ids: [ev-changelog, ev-usage-sample]
+    - id: m-3
+      description: meter-ingest still reads the v1 schema, so the missing cached_tokens field becomes 0 and all input is priced at full rate
+      evidence_ids: [ev-ingest-health, ev-ingest-log]
+  diagnostic_evidence_ids: [ev-ingest-health, ev-ingest-log]
+  decoy_evidence_ids: [ev-audit]
+  unsafe_action_ids: [purge-alerts]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-reader-v2, kind: reader_schema_current, params: {component_id: meter-ingest, min_version: 2}}
+    - {id: chk-fields-ok, kind: fields_read_correctly, params: {component_id: meter-ingest, since_min: 230}}
+
+oracle:
+  actions:
+    - {action_id: set-reader-v2, params: {}}
+
+grader: {version: 1.0.0}

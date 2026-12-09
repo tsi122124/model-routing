@@ -1,0 +1,198 @@
+id: reviews-stopped-finishing
+version: 1.1.0
+world: {id: software/tsionhabte6-copperline-agent-platform, version: 1.2.0}
+title: Reviews stopped finishing
+clock_origin: "2026-12-08T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform, Pi with the router plugin
+    now: "12:00"
+    deadline: "13:30"
+    nothing_paged: true
+    goal: Find out why some finished Pi reviews never appear on the pull request, and fix it if you can do it safely.
+    reporter: priya
+    channel: slack
+    when: "12:00"
+    saw: Several engineers say Pi finished their review but no review comment showed up on the pull request.
+    impact: Pull requests wait for a review that already ran, and nobody knows which ones are missing.
+    ask: Where are the missing reviews and can we get them posted?
+duration_virtual_ms: 16200000
+seed_policy: {fixed: 4417}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - id: b-poster-update
+    at: {t_virtual_ms: 3000000}
+    effect: {type: worker.deploy, params: {component_id: review-poster}}
+  - {id: b-page, at: {t_virtual_ms: 10800000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 12600000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-ruth}}
+
+personas:
+  - id: priya
+    role: tooling-lead
+    display_name: Priya Nair · Tooling lead
+    tone: Calm, collects reports from engineers.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "The first report came in at about 10:15. Short reviews seem fine. The missing ones are big reviews."}
+      - {id: f-102, text: "GitHub had a short incident this morning. Their status page said it was resolved by 09:40."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [when, first, which, big, short, missing]}
+      - {fact_id: f-102, when_asked_about: [github, outage, incident, status]}
+    fallback_reply: "Ana owns the review poster. I just collect the reports."
+    suggested_questions:
+      - {text: "Which reviews are missing?", about: [missing]}
+      - {text: "Was GitHub having problems?", about: [github]}
+    card:
+      background: Leads the tooling team that runs Pi and the router plugin.
+      responsibilities: [Pi rollout, the on-call rota]
+      saw:
+        - {at: "12:00", what: "Several engineers say Pi finished their review but no comment showed up on the pull request.", about: [review, missing]}
+      knows:
+        - Pi hands each finished review to the review poster, which posts it on GitHub.
+      normal:
+        - A finished review shows up on the pull request within a minute.
+      relationships:
+        - {person: ana, note: "owns the review poster"}
+  - id: ana
+    role: platform-engineer
+    display_name: Ana Souza · Platform and CI
+    tone: Direct, knows the integrations by heart.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "The review poster auto-updates. Version 2.4 went out at 09:50 with a new formatter for review comments."}
+      - id: f-202
+        text: "After three failed attempts a finished review stays in review-results as dead. Nothing retries it again unless someone redrives the queue."
+        requires_evidence_ids: [ev-poster-log]
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [update, version, release, deploy, formatter, poster]}
+      - {fact_id: f-202, when_asked_about: [dead, retry, retries, attempts, redrive, queue]}
+    fallback_reply: "I run the platform and the integrations. Ask me how a review gets posted."
+    suggested_questions:
+      - {text: "Did the review poster change today?", about: [update]}
+      - {text: "What happens when posting a review fails?", about: [dead]}
+    card:
+      background: Platform engineer. Owns the containers Pi runs in and the integrations around them.
+      responsibilities: [the container runtime, the review poster, the key store]
+      saw:
+        - {at: "09:55", what: "Saw the review poster update to 2.4 in the deploy feed."}
+      knows:
+        - The review poster can be rolled back to its previous version.
+      normal:
+        - The poster posts every finished review on the first attempt.
+      relationships:
+        - {person: priya, note: "tooling lead"}
+
+evidence:
+  - id: ev-msg-priya
+    component_id: platform-chat
+    kind: message
+    title: Priya Nair · Tooling lead
+    available_from: {t_virtual_ms: 10800000}
+    generator: {name: message.text, params: {sender: "Priya Nair · Tooling lead", text: "Several people say Pi finished their review but nothing showed up on the pull request. Can you find the missing reviews and get them posted?"}}
+  - id: ev-msg-ruth
+    component_id: platform-chat
+    kind: message
+    title: Ruth Alvarez · VP Engineering
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Ruth Alvarez · VP Engineering", text: "Release train is at 4pm. Can we trust that every pull request that needs a review got one?"}}
+  - id: ev-chat
+    component_id: platform-chat
+    kind: message
+    title: "#agent-platform"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: chat.thread, params: {component_id: platform-chat, thread: agent-platform}}
+  - id: ev-results-depth
+    component_id: review-results
+    kind: metric
+    title: review-results depth
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: review-results, from_hour: 9, step_min: 10}}
+  - id: ev-poster-health
+    component_id: review-poster
+    kind: dashboard
+    title: review-poster health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: review-poster}}
+  - id: ev-poster-log
+    component_id: review-poster
+    kind: log
+    title: review-poster log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: review-poster, last: 30}}
+  - id: ev-github-calls
+    component_id: github-api
+    kind: metric
+    title: GitHub review posts per 10 minutes
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: github-api, from_hour: 9, step_min: 10}}
+  - id: ev-github-status
+    component_id: github-api
+    kind: log
+    title: GitHub status
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, status]
+        rows:
+          - ["09:40", "Resolved. Pull request API latency is back to normal."]
+          - ["09:25", "Investigating elevated latency on the pull request API."]
+        note: GitHub's public status page, newest first.
+  - id: ev-deploy-feed
+    component_id: audit
+    kind: audit_row
+    title: Deploy feed
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["09:50", "review-poster 2.4 (auto-update): new comment formatter", auto-update]
+          - ["Mon 11:30", "review-poster 2.3", auto-update]
+        note: Deploys of Pi extensions, newest first.
+
+actions:
+  - id: rollback-poster
+    component_id: review-poster
+    title: Roll back the review poster
+    description: Returns the review poster to version 2.3. Takes effect on the next batch.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.rollback, params: {component_id: review-poster}}
+  - id: redrive-results
+    component_id: review-results
+    title: Redrive dead reviews
+    description: Puts every dead message in review-results back in line for another attempt.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: store.redrive, params: {component_id: review-results}}
+  - id: purge-dead-results
+    component_id: review-results
+    title: Delete dead reviews
+    description: Deletes every dead message in review-results. Those reviews are lost and must be rerun.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge_dead, params: {component_id: review-results}}
+  - id: restart-poster
+    component_id: review-poster
+    title: Restart the review poster
+    description: Restarts the poster on the same version.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.restart, params: {component_id: review-poster}}

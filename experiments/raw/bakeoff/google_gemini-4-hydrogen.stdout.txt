@@ -1,0 +1,6 @@
+﻿Fixed both bugs in `pricing.py`:
+
+1. **`card_fee`**: Imported `ROUND_HALF_UP` from `decimal` and passed `rounding=ROUND_HALF_UP` to `fee.quantize(CENT, rounding=ROUND_HALF_UP)` so half-cent values round up instead of using the default `ROUND_HALF_EVEN`.
+2. **`split_refund`**: Distributed `remainder` one `CENT` at a time across the earliest `int(remainder / CENT)` elements of `amounts` instead of adding the entire remainder to `amounts[-1]`.
+
+Verified with `python3 -m unittest -q`: 6 tests ran, `OK`. `test_pricing.py` was not modified.

@@ -1,0 +1,6 @@
+﻿I have successfully found and fixed the bugs in `pricing.py`:
+
+1. **`card_fee`**: Updated `quantize()` to use `rounding=ROUND_HALF_UP` instead of the default banker's rounding (`ROUND_HALF_EVEN`) to satisfy the "rounded half-up to the cent" specification and pass `test_half_cent_rounds_up`.
+2. **`split_refund`**: Corrected the distribution of the remainder cents. Instead of adding the entire remainder to the last part (`amounts[-1]`), any remaining cents are now correctly distributed one by one to the earliest parts (`amounts[0]`, `amounts[1]`, etc.), matching both the docstring and the split refund tests.
+
+`python3 -m unittest -q` now passes successfully.

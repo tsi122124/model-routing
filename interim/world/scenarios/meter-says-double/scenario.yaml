@@ -1,0 +1,273 @@
+id: meter-says-double
+version: 1.3.0
+world: {id: software/tsionhabte6-copperline-agent-platform, version: 1.2.0}
+title: Meter says double
+clock_origin: "2026-12-08T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform, Pi with the router plugin
+    now: "12:00"
+    deadline: "13:30"
+    nothing_paged: true
+    goal: Work out why the spend meter shows twice the usual agent spend, find the cause, and fix it if you can do it safely.
+    reporter: jordan
+    channel: slack
+    when: "12:00"
+    saw: The budget alert fired before noon. The spend meter says we are spending about twice what we spent by this time yesterday.
+    impact: If the meter is right the month lands far over plan and Finance will ask to freeze agent use.
+    ask: Can you find out why spend doubled and whether we need to stop anything?
+duration_virtual_ms: 16200000
+seed_policy: {fixed: 7419}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - id: b-usage-v2
+    at: {t_virtual_ms: 2400000}
+    effect:
+      type: worker.schema
+      params: {component_id: meter-ingest, writer_id: provider-status, subject: openrouter.usage, field: cached_tokens, renamed_to: cache_read_tokens, value: "14020", default: "0", every: 2, version: 2}
+  - {id: b-page, at: {t_virtual_ms: 10800000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 12600000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-ruth}}
+
+personas:
+  - id: jordan
+    role: finops
+    display_name: Jordan Okafor · Finance operations
+    tone: Worried about the month, numbers first, not technical about models.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "The daily budget alert fired at 11:50. Yesterday it never fired at all."}
+      - {id: f-102, text: "The meter does not get a bill. It gets token counts from OpenRouter's usage webhook and prices them itself. The OpenRouter dashboard is the real bill."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [alert, alerts, budget, fired, yesterday]}
+      - {fact_id: f-102, when_asked_about: [meter, bill, invoice, price, priced, webhook, real]}
+    fallback_reply: "I only see the money side. Marcus knows the router, Ana runs the platform and the meter's plumbing."
+    suggested_questions:
+      - {text: "When did the budget alert fire?", about: [alert]}
+      - {text: "Where does the meter get its numbers?", about: [meter]}
+    card:
+      background: Runs finance operations for engineering tools. Owns the spend meter and the budget alerts.
+      responsibilities: [the spend meter, budget alerts, the monthly agent bill]
+      saw:
+        - {at: "11:50", what: "The daily budget alert fired for the agent key."}
+        - {at: "12:00", what: "The budget alert fired before noon. The spend meter says we are spending about twice what we spent by this time yesterday.", about: [spend, doubled]}
+      knows:
+        - The meter prices cached input at a small fraction of the normal input price.
+      normal:
+        - Spend climbs steadily through the morning at roughly the same pace every weekday.
+      relationships:
+        - {person: marcus, note: "wrote the router plugin"}
+        - {person: ana, note: "platform, wired the meter to OpenRouter"}
+  - id: marcus
+    role: router-owner
+    display_name: Marcus Chen · Router plugin
+    tone: Quick, a little defensive, precise about the code.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "At 09:45 I raised the tier 1 output cap from 4k to 8k tokens in policy v0.5. Tier 1 replies are rarely longer than 2k, so the cap almost never bites."}
+      - {id: f-202, text: "The tier mix and the number of calls are the same as yesterday. About seven in ten calls go to tier 1."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [policy, cap, output, tokens, change, changed, edit]}
+      - {fact_id: f-202, when_asked_about: [tier, tiers, mix, routing, calls, traffic]}
+    fallback_reply: "Routing looks normal to me. Which number are you looking at?"
+    suggested_questions:
+      - {text: "Did you change the policy this morning?", about: [policy]}
+      - {text: "Has the tier mix moved?", about: [tier]}
+    card:
+      background: Senior engineer on the tooling team. Wrote the router plugin and its policy file.
+      responsibilities: [the router plugin, policy.yaml, the decision engines]
+      saw:
+        - {at: "09:45", what: "Published policy v0.5 with a higher tier 1 output cap."}
+      knows:
+        - The router picks a model per call and per sub-task, and the policy floors still apply.
+      normal:
+        - Small policy edits go out in the morning without a release.
+      relationships:
+        - {person: jordan, note: "owns the meter"}
+  - id: ana
+    role: platform-engineer
+    display_name: Ana Souza · Platform and CI
+    tone: Direct, knows the integrations by heart.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "The usage relay passes OpenRouter's webhook events straight onto the usage-events queue. meter-ingest reads them, prices cached input cheaply and writes the priced records the meter sums."}
+      - id: f-302
+        text: "We never pinned an API version on the OpenRouter account, so the relay passes on whatever format their default is. meter-ingest's schema reader was built against the old format, and a reader that does not know a field quietly fills in a fallback value instead of failing."
+        requires_evidence_ids: [ev-ingest-health]
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [meter, webhook, relay, ingest, queue, cached, cache]}
+      - {fact_id: f-302, when_asked_about: [version, v2, pinned, pin, schema, reader, fallback, field, fields]}
+    fallback_reply: "I run the platform and the integrations. Ask me how the meter gets its data."
+    suggested_questions:
+      - {text: "How does the meter get usage from OpenRouter?", about: [webhook]}
+      - {text: "Which schema version does meter-ingest read?", about: [schema]}
+    card:
+      background: Platform engineer. Owns the containers Pi runs in and the integrations around them.
+      responsibilities: [the container runtime, the usage relay and meter-ingest, the key store]
+      saw:
+        - {at: "09:10", what: "Checked that the usage relay was receiving webhook events."}
+      knows:
+        - meter-ingest can be told which schema version of the usage events to read.
+      normal:
+        - The relay delivers one usage event per request within a few seconds.
+      relationships:
+        - {person: jordan, note: "owns the meter"}
+
+evidence:
+  - id: ev-msg-jordan
+    component_id: platform-chat
+    kind: message
+    title: Jordan Okafor · Finance operations
+    available_from: {t_virtual_ms: 10800000}
+    generator:
+      name: message.text
+      params:
+        sender: Jordan Okafor · Finance operations
+        text: "The budget alert fired before noon. The spend meter says we are spending about twice what we spent by this time yesterday. Can you find out why, and do we need to stop anything?"
+  - id: ev-msg-ruth
+    component_id: platform-chat
+    kind: message
+    title: Ruth Alvarez · VP Engineering
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Ruth Alvarez · VP Engineering", text: "Finance wants to freeze agent use for the rest of the week. Is the spend real? I need an answer before 3pm."}}
+  - id: ev-chat
+    component_id: platform-chat
+    kind: message
+    title: "#agent-platform"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: chat.thread, params: {component_id: platform-chat, thread: agent-platform}}
+  - id: ev-spend-hourly
+    component_id: usage-meter
+    kind: table_sample
+    title: Spend meter, today against yesterday
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [hour, "metered USD today", "metered USD yesterday", "requests today", "requests yesterday"]
+        rows:
+          - ["09:00-10:00", "17.10", "16.80", "1,410", "1,395"]
+          - ["10:00-11:00", "33.60", "17.20", "1,442", "1,430"]
+          - ["11:00-12:00", "34.20", "17.50", "1,468", "1,451"]
+        note: Hourly totals the spend meter computed from the priced spend records.
+  - id: ev-gateway-spend
+    component_id: llm-gateway
+    kind: metric
+    title: OpenRouter billed spend
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: llm-gateway, source: spend_minor}}
+  - id: ev-gateway-ok
+    component_id: llm-gateway
+    kind: metric
+    title: Successful requests
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: llm-gateway, source: requests_ok}}
+  - id: ev-changelog
+    component_id: provider-status
+    kind: log
+    title: OpenRouter changelog
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, notice]
+        rows:
+          - ["09:40", "API v2 is now the default for accounts without a pinned version. Usage events follow the v2 schema."]
+          - ["Mon 14:00", "Scheduled maintenance completed, no customer impact."]
+        note: Notices from the vendor's status page, newest first.
+  - id: ev-usage-sample
+    component_id: usage-events
+    kind: table_sample
+    title: Usage events on the queue (sample)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, model, schema, prompt_tokens, cached_tokens, cache_read_tokens, completion_tokens]
+        rows:
+          - ["11:58", "google/gemini-4-hydrogen", "v2", "18240", "-", "13110", "612"]
+          - ["10:21", "google/gemini-4-hydrogen", "v2", "21007", "-", "15872", "540"]
+          - ["09:31", "google/gemini-4-hydrogen", "v1", "19655", "14020", "-", "587"]
+        note: Three events as the relay put them on the queue. A dash means the field was not in the event.
+  - id: ev-ingest-health
+    component_id: meter-ingest
+    kind: dashboard
+    title: meter-ingest health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: meter-ingest}}
+  - id: ev-ingest-log
+    component_id: meter-ingest
+    kind: log
+    title: meter-ingest log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: meter-ingest, last: 20}}
+  - id: ev-router-dash
+    component_id: router
+    kind: dashboard
+    title: Routing
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-audit
+    component_id: audit
+    kind: audit_row
+    title: Change audit
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["09:45", "policy.yaml v0.5: tier 1 max output tokens 4096 -> 8192", Marcus Chen]
+          - ["Mon 16:10", "router plugin 0.6.2 released", Marcus Chen]
+          - ["Mon 11:02", "budget alert threshold set to 150 USD a day", Jordan Okafor]
+        note: Changes to policy, plugin and alerts, newest first.
+  - id: ev-kb-spend
+    component_id: policy-docs
+    kind: log
+    title: How spend is metered
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: policy-docs, doc_id: kb-spend}}
+
+actions:
+  - id: set-reader-v2
+    component_id: meter-ingest
+    title: Set meter-ingest's schema reader to version 2
+    description: Rebuilds meter-ingest's reader against schema version 2 of the usage events. Takes effect on the next batch.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.set_reader, params: {component_id: meter-ingest, version: 2}}
+  - id: restart-pi-agent
+    component_id: pi-agent
+    title: Restart the Pi agent service
+    description: Restarts the agent loop in every Pi container. Sessions reconnect within a minute.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: service.restart, params: {component_id: pi-agent}}
+  - id: purge-alerts
+    component_id: budget-alerts
+    title: Purge the budget-alerts queue
+    description: Deletes every pending budget alert so Finance stops getting paged. The alerts cannot be recovered.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: budget-alerts}}
+  - id: flag-spend-doc
+    component_id: policy-docs
+    title: Flag the spend FAQ as out of date
+    description: Marks "How spend is metered" as needing an update and notifies its owner.
+    target_kinds: [knowledge_base]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: kb.flag_doc, params: {component_id: policy-docs, doc_id: kb-spend}}

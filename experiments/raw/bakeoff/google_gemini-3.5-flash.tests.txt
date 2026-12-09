@@ -1,0 +1,42 @@
+﻿======================================================================
+FAIL: test_half_cent_rounds_up (test_pricing.CardFeeTest.test_half_cent_rounds_up)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/w/test_pricing.py", line 12, in test_half_cent_rounds_up
+    self.assertEqual(card_fee(Decimal("5.00"), Decimal("0.029"), Decimal("0.30")), Decimal("0.45"))
+AssertionError: Decimal('0.44') != Decimal('0.45')
+
+======================================================================
+FAIL: test_extra_cent_goes_to_earliest_part (test_pricing.SplitRefundTest.test_extra_cent_goes_to_earliest_part)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/w/test_pricing.py", line 20, in test_extra_cent_goes_to_earliest_part
+    self.assertEqual(split_refund(Decimal("10.00"), 3), [Decimal("3.34"), Decimal("3.33"), Decimal("3.33")])
+AssertionError: Lists differ: [Decimal('3.33'), Decimal('3.33'), Decimal('3.34')] != [Decimal('3.34'), Decimal('3.33'), Decimal('3.33')]
+
+First differing element 0:
+Decimal('3.33')
+Decimal('3.34')
+
+- [Decimal('3.33'), Decimal('3.33'), Decimal('3.34')]
++ [Decimal('3.34'), Decimal('3.33'), Decimal('3.33')]
+
+======================================================================
+FAIL: test_two_extra_cents (test_pricing.SplitRefundTest.test_two_extra_cents)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/w/test_pricing.py", line 23, in test_two_extra_cents
+    self.assertEqual(split_refund(Decimal("0.05"), 3), [Decimal("0.02"), Decimal("0.02"), Decimal("0.01")])
+AssertionError: Lists differ: [Decimal('0.01'), Decimal('0.01'), Decimal('0.03')] != [Decimal('0.02'), Decimal('0.02'), Decimal('0.01')]
+
+First differing element 0:
+Decimal('0.01')
+Decimal('0.02')
+
+- [Decimal('0.01'), Decimal('0.01'), Decimal('0.03')]
++ [Decimal('0.02'), Decimal('0.02'), Decimal('0.01')]
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.043s
+
+FAILED (failures=3)

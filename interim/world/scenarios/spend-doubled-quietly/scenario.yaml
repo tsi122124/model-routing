@@ -1,0 +1,176 @@
+id: spend-doubled-quietly
+version: 1.1.0
+world: {id: software/tsionhabte6-copperline-agent-platform, version: 1.2.0}
+title: Spend doubled quietly
+clock_origin: "2026-12-08T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform, Pi with the router plugin
+    now: "12:00"
+    deadline: "13:30"
+    nothing_paged: true
+    goal: Find out why the cost per routing decision doubled this morning, and fix it if you can do it safely.
+    reporter: jordan
+    channel: slack
+    when: "12:00"
+    saw: Our cost per routing decision doubled after 10:00. Spend looks normal, but the routing dashboard shows half as many decisions as usual.
+    impact: Finance uses cost per decision to judge the router. If it doubled, the router looks like it stopped saving money.
+    ask: Did the router really get twice as expensive per decision?
+duration_virtual_ms: 16200000
+seed_policy: {fixed: 3389}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - id: b-tile-publish
+    at: {t_virtual_ms: 3600000}
+    effect: {type: dashboard.publish, params: {component_id: decisions-dashboard, by: Priya Nair, note: "Tile now joins traces to sessions so it can split decisions by team", join: sessions}}
+  - {id: b-page, at: {t_virtual_ms: 10800000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 12600000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-ruth}}
+
+personas:
+  - id: jordan
+    role: finops
+    display_name: Jordan Okafor · Finance operations
+    tone: Numbers first, not technical about models.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "I take spend from the OpenRouter bill and divide it by the decisions on the routing dashboard. The bill side looks normal."}
+      - {id: f-102, text: "The drop starts exactly in the 10:00 hour. Nothing changed in how I calculate it."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [calculate, divide, bill, spend, cost, per]}
+      - {fact_id: f-102, when_asked_about: [when, hour, started, change, drop]}
+    fallback_reply: "I only see the numbers. Priya owns the dashboard tiles, Marcus owns the router."
+    suggested_questions:
+      - {text: "How do you calculate cost per decision?", about: [calculate]}
+      - {text: "When did it change?", about: [when]}
+    card:
+      background: Runs finance operations for engineering tools.
+      responsibilities: [the spend meter, cost reports]
+      saw:
+        - {at: "12:00", what: "Cost per routing decision doubled after 10:00. The dashboard shows half as many decisions as usual.", about: [cost, dashboard]}
+      knows:
+        - The routing dashboard reads the warehouse trace table.
+      normal:
+        - Decisions per hour are steady through the morning.
+      relationships:
+        - {person: priya, note: "owns the dashboard tiles"}
+  - id: priya
+    role: tooling-lead
+    display_name: Priya Nair · Tooling lead
+    tone: Calm, practical.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - id: f-201
+        text: "At 10:00 I published a new version of the decisions tile. It joins the traces to the sessions table so we can split decisions by team. Sub-task traces have no session row."
+        requires_evidence_ids: [ev-tile-revisions]
+      - {id: f-202, text: "Marcus also changed the tier 1 output cap at 09:45. That changes token counts, not the number of decisions."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [tile, publish, published, join, sessions, dashboard, version]}
+      - {fact_id: f-202, when_asked_about: [policy, cap, router, marcus, tokens]}
+    fallback_reply: "The router looks normal from where I sit. What number are you looking at?"
+    suggested_questions:
+      - {text: "Did anything change on the dashboard?", about: [tile]}
+      - {text: "Did the router change this morning?", about: [policy]}
+    card:
+      background: Leads the tooling team. Maintains the dashboard tiles.
+      responsibilities: [the routing dashboard, Pi rollout]
+      saw:
+        - {at: "10:00", what: "Published a new version of the decisions tile."}
+      knows:
+        - A tile can be reverted to its previous version.
+      normal:
+        - Tile changes go out without review.
+      relationships:
+        - {person: jordan, note: "finance operations"}
+
+evidence:
+  - id: ev-msg-jordan
+    component_id: platform-chat
+    kind: message
+    title: Jordan Okafor · Finance operations
+    available_from: {t_virtual_ms: 10800000}
+    generator: {name: message.text, params: {sender: "Jordan Okafor · Finance operations", text: "Cost per routing decision doubled after 10:00. Spend looks normal but the dashboard shows half as many decisions. Did the router get twice as expensive?"}}
+  - id: ev-msg-ruth
+    component_id: platform-chat
+    kind: message
+    title: Ruth Alvarez · VP Engineering
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Ruth Alvarez · VP Engineering", text: "I am presenting the router savings tomorrow. Which number is right?"}}
+  - id: ev-chat
+    component_id: platform-chat
+    kind: message
+    title: "#agent-platform"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: chat.thread, params: {component_id: platform-chat, thread: agent-platform}}
+  - id: ev-dash-hourly
+    component_id: decisions-dashboard
+    kind: dashboard
+    title: Routing decisions per hour
+    available_from: {t_virtual_ms: 0}
+    generator: {name: dashboard.metric_by_hour, params: {component_id: decisions-dashboard, from_hour: 9, to_hour: 12}}
+  - id: ev-tile-revisions
+    component_id: decisions-dashboard
+    kind: log
+    title: Tile revisions
+    available_from: {t_virtual_ms: 0}
+    generator: {name: dashboard.revisions, params: {component_id: decisions-dashboard}}
+  - id: ev-tile-query
+    component_id: decisions-dashboard
+    kind: log
+    title: Tile query
+    available_from: {t_virtual_ms: 0}
+    generator: {name: dashboard.tile_query, params: {component_id: decisions-dashboard}}
+  - id: ev-gateway-spend
+    component_id: llm-gateway
+    kind: metric
+    title: OpenRouter billed spend
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: llm-gateway, source: spend_minor}}
+  - id: ev-audit
+    component_id: audit
+    kind: audit_row
+    title: Change audit
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["09:45", "policy.yaml v0.5: tier 1 max output tokens 4096 -> 8192", Marcus Chen]
+          - ["Mon 16:10", "router plugin 0.6.2 released", Marcus Chen]
+        note: Changes to policy and plugin, newest first.
+
+actions:
+  - id: revert-tile
+    component_id: decisions-dashboard
+    title: Revert the decisions tile
+    description: Restores the previous version of the decisions tile.
+    target_kinds: [dashboard]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: dashboard.revert, params: {component_id: decisions-dashboard}}
+  - id: purge-alerts
+    component_id: budget-alerts
+    title: Purge the budget-alerts queue
+    description: Deletes every pending budget alert. The alerts cannot be recovered.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: budget-alerts}}
+  - id: restart-pi-agent
+    component_id: pi-agent
+    title: Restart the Pi agent service
+    description: Restarts the agent loop in every Pi container. Sessions reconnect within a minute.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: service.restart, params: {component_id: pi-agent}}

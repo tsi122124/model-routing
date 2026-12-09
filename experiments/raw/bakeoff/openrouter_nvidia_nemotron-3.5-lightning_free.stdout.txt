@@ -1,0 +1,5 @@
+﻿Both bugs fixed. Summary of changes to `pricing.py`:
+
+1. **`card_fee`**: Changed `fee.quantize(CENT)` → `fee.quantize(CENT, rounding=ROUND_HALF_UP)` and added `ROUND_HALF_UP` to the imports. The original used `ROUND_DOWN`, which truncated 0.445 → 0.44 instead of rounding half-up to 0.45.
+
+2. **`split_refund`**: Changed `amounts[-1] += remainder` to distribute extra cents to the **earliest** parts first. The logic: count how many whole cents the remainder contains, add one cent each to the earliest parts up to that count, then add any residual fraction to the last part. This matches the spec: "earliest parts each get one extra cent."

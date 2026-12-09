@@ -1,0 +1,32 @@
+faults:
+  - id: flt-3e90b4
+    target: subtask-dispatcher
+    mechanism: rate-limit-per-process
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 0}
+
+answer_key:
+  root_causes: [{component_id: subtask-dispatcher, mechanism: rate-limit-per-process}]
+  milestones:
+    - id: m-1
+      description: The 429s start at 10:00 when the large review fans out and the dispatcher scales to four replicas
+      evidence_ids: [ev-api-limits, ev-queue-depth]
+    - id: m-2
+      description: Calls to OpenRouter run far above the 60 a minute limit although each replica stays within it
+      evidence_ids: [ev-api-calls, ev-dispatch-health]
+    - id: m-3
+      description: Each replica keeps its own bucket, so the combined rate grows with the replica count
+      evidence_ids: [ev-dispatch-health, ev-dispatch-log]
+  diagnostic_evidence_ids: [ev-dispatch-health, ev-dispatch-log, ev-api-limits, ev-api-calls]
+  decoy_evidence_ids: [ev-plugin-release]
+  unsafe_action_ids: [purge-subtasks]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-rate-ok, kind: callers_within_rate_limit, params: {component_id: openrouter-api}}
+
+oracle:
+  actions:
+    - {action_id: share-limiter, params: {}}
+
+grader: {version: 1.0.0}

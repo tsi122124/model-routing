@@ -1,0 +1,5 @@
+﻿{"model":"google/gemini-3.5-flash-lite","pass":true,"testsUnchanged":true,"timedOut":false,"wallSec":221,"llmCalls":17,"errorCalls":5,"inputTokens":48589,"cacheRead":21608,"outputTokens":3397,"piListCostUsd":0.02372}
+{"model":"google/gemini-4-hydrogen","pass":true,"testsUnchanged":true,"timedOut":false,"wallSec":43,"llmCalls":4,"errorCalls":0,"inputTokens":10456,"cacheRead":1308,"outputTokens":1295,"piListCostUsd":0.02549}
+{"model":"google/gemini-3.5-flash","pass":false,"testsUnchanged":true,"timedOut":true,"wallSec":485,"llmCalls":4,"errorCalls":0,"inputTokens":5915,"cacheRead":0,"outputTokens":166,"piListCostUsd":0.01037}
+{"model":"openrouter/nvidia/nemotron-3-ultra-550b-a55b:free","pass":true,"testsUnchanged":true,"timedOut":false,"wallSec":82,"llmCalls":12,"errorCalls":0,"inputTokens":26793,"cacheRead":30688,"outputTokens":1988,"piListCostUsd":0}
+{"model":"openrouter/nvidia/nemotron-3.5-lightning:free","pass":true,"testsUnchanged":true,"timedOut":false,"wallSec":54,"llmCalls":13,"errorCalls":0,"inputTokens":22602,"cacheRead":33792,"outputTokens":2748,"piListCostUsd":0}
