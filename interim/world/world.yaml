@@ -1,0 +1,540 @@
+id: software/copperline-agent-platform
+version: 1.2.0
+domain: software
+title: Copperline agent platform
+components:
+  # ---------- Simulated core: Pi processes, router plugin, gateway, spend meter ----------
+  - id: pi-runners
+    use: software/task-runner@1.0.0
+    title: Pi processes (sub-tasks)
+    layout: {col: 1, row: 1}
+    props: {processes: 4, tasks_per_min: 6, floor_share_bp: 3000, input_tokens: 12000, cached_share_bp: 7000, output_tokens: 500}
+  - id: router
+    use: software/model-router@1.0.0
+    title: router plugin (router/auto)
+    layout: {col: 3, row: 1}
+    props:
+      premium_model: google/gemini-4-hydrogen
+      standard_model: nvidia/nemotron-3-ultra-free
+      economy_model: nvidia/nemotron-3.5-lightning-free
+      api_key: copperline-openrouter
+      default_tier: 1
+      floor_paths: [review, plan]
+      floor_tier: 3
+      policy_field: floor
+      plan_rpm: 40
+      processes: 4
+      budget_scope: shared
+      max_fallbacks: 1
+      fallback_respects_floor: true
+  - id: llm-gateway
+    use: software/llm-provider@1.0.0
+    title: OpenRouter (LLM gateway)
+    layout: {col: 5, row: 1}
+    props:
+      premium_model: google/gemini-4-hydrogen
+      standard_model: nvidia/nemotron-3-ultra-free
+      economy_model: nvidia/nemotron-3.5-lightning-free
+      premium_price: 150
+      standard_price: 20
+      economy_price: 5
+      output_price_multiple: 5
+      cached_price_bp: 500
+      rpm_per_key: 40
+      tpm_per_key: 400000
+      api_version: v1
+  - id: usage-meter
+    use: software/usage-meter@1.0.0
+    title: spend meter
+    layout: {col: 5, row: 3}
+    props: {cached_field: cached_tokens, cached_price_bp: 500, output_price_multiple: 5, daily_budget_minor: 15000}
+  # ---------- Usage pipeline: webhook relay -> queue -> meter ingest -> spend ledger ----------
+  - id: usage-relay
+    use: builtin/worker@1
+    title: usage webhook relay
+    layout: {col: 6, row: 1}
+    props:
+      ports: [{id: out, direction: out}]
+      team: finops
+      label: WORKER · USAGE WEBHOOK
+      jobs:
+        - {id: relay-usage, do: enqueue, every_min: 1, count: 24, store: usage-events, attrs: {type: usage}}
+      config: [[Source, "OpenRouter usage webhook, one event per request"], [Format, "the account's default API version"]]
+      card:
+        purpose: Receives OpenRouter's usage webhook and puts one usage event per request on the usage-events queue.
+        owner: platform team (Ana Souza)
+  - id: usage-events
+    use: builtin/queue@1
+    title: usage-events
+    layout: {col: 6, row: 2}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: finops
+      label: QUEUE · USAGE EVENTS
+      first_id: 500000
+      card:
+        purpose: Usage events waiting for the meter, one per LLM request.
+        owner: finops (Jordan Okafor)
+  - id: meter-ingest
+    use: builtin/worker@1
+    title: meter-ingest
+    layout: {col: 5, row: 2}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: finops
+      label: WORKER · METER INGEST
+      source: usage-events
+      target: spend-records
+      batch_per_min: 100
+      config: [[Reads, "input, cached input and output tokens from each usage event"], [Prices, "cached input at 5% of the input price"]]
+      card:
+        purpose: Reads each usage event, prices it and writes one priced spend record per request for the spend meter to sum.
+        owner: finops (Jordan Okafor)
+  - id: spend-records
+    use: builtin/queue@1
+    title: spend-records
+    layout: {col: 4, row: 3}
+    props:
+      ports: [{id: in, direction: in}]
+      team: finops
+      label: QUEUE · PRICED SPEND RECORDS
+      first_id: 600000
+      card:
+        purpose: One priced spend record per LLM request. The spend meter and the budget alerts sum these.
+        owner: finops (Jordan Okafor)
+  # ---------- Pi itself ----------
+  - id: pi-cli
+    use: builtin/ui_app@1
+    title: Pi terminal and /route
+    layout: {col: 0, row: 0}
+    props:
+      ports: [{id: out, direction: out}]
+      team: tooling
+      label: UI APP · PI 1.8.0
+      stat: 140 sessions today
+      config: [[Pi, "1.8.0 (@earendil-works/pi-coding-agent)"], [Commands, "/route explains decisions, /route off pins one model"], [Receipt, "model mix, cost, cache hit rate, estimated cost if pinned to tier 3"]]
+      card:
+        purpose: "Where engineers drive Pi. At the end of each task Pi prints the router's receipt; /route explains the last decisions in plain words."
+        owner: tooling team (Priya Nair)
+  - id: pi-agent
+    use: builtin/service@1
+    title: pi-agent (agent loop)
+    layout: {col: 0, row: 1}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: tooling
+      label: SERVICE · AGENT LOOP
+      config: [[Loop, "request, reply, run tools, repeat"], [Retries, "3 per call, 2 s base delay, counted per process"], [Compaction, "on, near the context limit"], [Cache warming, "idle (default)"], [Usage record, "input, output, cacheRead, cacheWrite, cost"]]
+      card:
+        purpose: Pi's agent loop. It builds each request, runs tools, retries failed calls, compacts long sessions and hands sub-tasks to fresh Pi processes with a written spec.
+        owner: tooling team (Priya Nair)
+        quirks: ["Pi warms a prompt cache only when it knows the model's cache lifetime; its table has lifetimes for Anthropic models, not for Google or OpenRouter.", "A compaction replaces old history with a summary, so the next call starts a new cache.", "Retries are counted inside each Pi process, not across processes."]
+  - id: model-registry
+    use: builtin/service@1
+    title: model registry
+    layout: {col: 0, row: 2}
+    props:
+      ports: [{id: in, direction: in}]
+      team: tooling
+      label: SERVICE · MODELS + PRICES
+      config: [[google/gemini-4-hydrogen, "1.50 in / 7.50 out / 0.075 cached per M (tier 3)"], [nemotron-3.5-lightning free, "free tier; list price of the paid variant 0.05 in (tier 1)"], [Cost field, "Pi's estimate from this table, not the provider's bill"]]
+      card:
+        purpose: Pi's list of models with context size and list prices. The router picks models from it and prices each switch with it.
+        owner: tooling team (Priya Nair)
+        quirks: ["A model can be listed here and still be refused by the provider."]
+  - id: pi-sandbox
+    use: builtin/service@1
+    title: container runtime
+    layout: {col: 0, row: 3}
+    props:
+      ports: [{id: in, direction: in}]
+      team: platform
+      label: SERVICE · CONTAINERS
+      config: [[Image, "copperline/pi:1.8.0"], [Why, "Pi has no permission prompts; tools run with the process's rights"]]
+      card:
+        purpose: Every Pi session and sub-task runs in its own container, never on an engineer's laptop.
+        owner: platform team (Ana Souza)
+  - id: pi-sessions
+    use: builtin/object_store@1
+    title: Pi session files
+    layout: {col: 1, row: 0}
+    props:
+      ports: [{id: in, direction: in}]
+      team: tooling
+      label: OBJECT STORE · SESSION TREES
+      role: plain
+      card:
+        purpose: "Each session is a JSONL tree: messages, model changes, thinking changes and compactions are entries, so every switch the router makes is recorded in the session."
+        owner: tooling team (Priya Nair)
+  # ---------- The routing plugin's other parts ----------
+  - id: decision-engine
+    use: builtin/service@1
+    title: decision engines
+    layout: {col: 3, row: 0}
+    props:
+      ports: [{id: in, direction: in}]
+      team: tooling
+      label: SERVICE · ENGINES
+      config: [[E1, "rules on session signals (no LLM)"], [E2, "hosted classifier"], [Interface, "suggest(features) -> tier, effort, confidence, reason"]]
+      card:
+        purpose: Suggests a tier and an effort with a confidence. The answer is advice; the policy decides, and floors are applied after it.
+        owner: tooling team (Marcus Chen)
+  - id: policy-docs
+    use: builtin/knowledge_base@1
+    title: policy docs
+    layout: {col: 2, row: 0}
+    props:
+      ports: [{id: out, direction: out}]
+      team: tooling
+      label: KNOWLEDGE BASE
+      docs:
+        - id: kb-policy
+          title: POLICY.md (policy.yaml v0.3)
+          kind: policy
+          owner: Marcus Chen
+          updated: "2026-12-07"
+          status: current
+          keywords: [policy, floor, allowed, models, budget]
+          lines:
+            - "Allowed models: google/gemini-4-hydrogen (tier 3), nemotron-3.5-lightning free (tier 1)."
+            - "Floor: review and plan sub-tasks run on tier 3. Every change under payments/ or auth/ goes through them."
+            - "Everything else starts on tier 1."
+            - "Budget: 40 requests a minute on the shared OpenRouter key, counted across every Pi process."
+            - "On a 429 or 5xx, fall back one tier, never under a floor."
+            - "Daily spend budget: 150 USD at list price."
+        - id: kb-runbook-router
+          title: Router runbook
+          kind: runbook
+          owner: Priya Nair
+          updated: "2026-12-07"
+          status: current
+          keywords: [runbook, router, incident]
+          lines:
+            - "First read the routing dashboard, the gateway status and the spend meter."
+            - "To stop routing, run /route off in the session; Pi then stays on one pinned model."
+            - "Do not pause every Pi process unless the gateway is down; engineers lose their work in progress."
+        - id: kb-spend
+          title: How spend is metered
+          kind: faq
+          owner: Jordan Okafor
+          updated: "2026-12-05"
+          status: current
+          keywords: [spend, meter, cached, tokens]
+          lines:
+            - "The meter prices each usage record the way the gateway bills: uncached input, cached input at 5% of the input price, and output at 5 times it."
+            - "Cached input tokens are read from the usage field cached_tokens."
+      card:
+        purpose: The policy file, the router runbook and how spend is metered.
+        owner: tooling team (Priya Nair)
+  - id: key-vault
+    use: builtin/service@1
+    title: key store
+    layout: {col: 4, row: 0}
+    props:
+      ports: [{id: in, direction: in}]
+      team: platform
+      label: SERVICE · SECRETS
+      config: [[OPENROUTER_API_KEY, "one key, shared by every Pi process"]]
+      card:
+        purpose: Holds the gateway key that every Pi container reads from its environment.
+        owner: platform team (Ana Souza)
+  - id: provider-status
+    use: builtin/service@1
+    title: OpenRouter status page
+    layout: {col: 6, row: 0}
+    props:
+      ports: []
+      team: vendor
+      label: SERVICE · VENDOR STATUS
+      card:
+        purpose: The gateway vendor's public status page and changelog.
+        owner: vendor (OpenRouter)
+  # ---------- CI and evaluation ----------
+  - id: harbor-ci
+    use: builtin/worker@1
+    title: harbor-ci
+    layout: {col: 1, row: 3}
+    props:
+      ports: [{id: out, direction: out}]
+      team: platform
+      label: WORKER · CI EVALUATION
+      config: [[Runs, "Harbor evaluations of SWE-rebench tasks"], [Configs, "A pinned tier 3, B pinned tier 1, Best routed"]]
+      card:
+        purpose: Runs Pi with and without the router on evaluation tasks, so a routing change is checked on tasks it was not tuned on.
+        owner: platform team (Ana Souza)
+  - id: ci-artifacts
+    use: builtin/object_store@1
+    title: ci-artifacts
+    layout: {col: 2, row: 3}
+    props:
+      ports: [{id: in, direction: in}]
+      team: platform
+      label: OBJECT STORE · RUN FILES
+      role: plain
+      card:
+        purpose: Harbor run files, receipts and decision records from evaluation runs.
+        owner: platform team (Ana Souza)
+  # ---------- Traces ----------
+  - id: route-traces
+    use: builtin/message_log@1
+    title: route-traces
+    layout: {col: 3, row: 4}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: tooling
+      label: MESSAGE LOG · DECISION TRACES
+      stat: 3 partitions
+      partitions: 3
+      rate_per_min: 8
+      retention_hours: 168
+      card:
+        purpose: "One JSONL record per routing decision: engine input and output, the policy rule that fired, the stay and switch estimates and the reported usage."
+        owner: tooling team (Marcus Chen)
+  - id: trace-sink
+    use: builtin/object_store@1
+    title: trace-sink
+    layout: {col: 4, row: 4}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: finops
+      label: OBJECT STORE · SINK
+      role: sink
+      source: route-traces
+      files: hourly_parquet
+      card:
+        purpose: Writes decision traces into one Parquet file per hour.
+        owner: finops (Jordan Okafor)
+  - id: traces
+    use: builtin/table@1
+    title: warehouse.route_traces
+    layout: {col: 5, row: 4}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: finops
+      label: TABLE
+      source: trace-sink
+      partitioned_by: hour
+      card:
+        purpose: The decision-trace table, one partition per hour.
+        owner: finops (Jordan Okafor)
+  - id: decisions-dashboard
+    use: builtin/dashboard@1
+    title: Routing decisions
+    layout: {col: 6, row: 4}
+    props:
+      ports: [{id: in, direction: in}]
+      team: finops
+      label: DASHBOARD
+      source: traces
+      metric: routing decisions per hour
+      ratio_bp: 10000
+      card:
+        purpose: How many routing decisions the platform made each hour, from the warehouse.
+        owner: finops (Jordan Okafor)
+  - id: budget-alerts
+    use: builtin/queue@1
+    title: budget-alerts
+    layout: {col: 6, row: 3}
+    props:
+      ports: [{id: in, direction: in}]
+      team: finops
+      label: QUEUE · ALERTS
+      first_id: 700000
+      card:
+        purpose: Spend alerts from the meter; finance and the tooling on-call are paged from here.
+        owner: finops (Jordan Okafor)
+  # ---------- People and records ----------
+  - id: audit
+    use: builtin/audit_log@1
+    title: change audit
+    layout: {col: 4, row: 2}
+    props:
+      ports: []
+      team: platform
+      label: AUDIT LOG
+      staff: [Priya Nair, Marcus Chen, Ana Souza, Jordan Okafor]
+      card:
+        purpose: Who changed the policy, the router or the gateway settings, and when.
+        owner: platform team (Ana Souza)
+  - id: platform-chat
+    use: builtin/chat@1
+    title: "#agent-platform"
+    layout: {col: 7, row: 0}
+    props:
+      ports: []
+      team: tooling
+      label: CHAT
+      threads:
+        - id: agent-platform
+          title: "#agent-platform"
+          messages:
+            - {at_min: 30, sender: Priya Nair, text: "Morning. Routing dashboard looks normal."}
+            - {at_min: 95, sender: Ana Souza, text: "Nightly Harbor run finished. Run files are in ci-artifacts."}
+            - {at_min: 140, sender: Jordan Okafor, text: "Spend meter is under budget so far today."}
+      card:
+        purpose: Where the tooling team, platform and finance talk about the agent platform.
+        owner: tooling team (Priya Nair)
+  # ---------- Router plugin: sub-task dispatch and the tier 1 review hold ----------
+  - id: openrouter-api
+    use: builtin/external_api@1
+    title: OpenRouter API
+    layout: {col: 9, row: 2}
+    props:
+      ports: [{id: in, direction: in}]
+      team: vendor
+      label: EXTERNAL API · OPENROUTER
+      config: [[Key, "one shared API key for every Pi process"], [Limit, "per key, set by our plan"]]
+      card:
+        purpose: The OpenRouter chat completions endpoint that every model call goes through.
+        owner: vendor (OpenRouter)
+  - id: subtask-queue
+    use: builtin/queue@1
+    title: subtask-queue
+    layout: {col: 8, row: 0}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: tooling
+      label: QUEUE · SUB-TASKS
+      first_id: 1100000
+      rate_per_min: 40
+      max_attempts: 5
+      card:
+        purpose: Sub-tasks the router plugin splits off a session, waiting for a model call.
+        owner: tooling team (Marcus Chen)
+  - id: subtask-dispatcher
+    use: builtin/worker@1
+    title: subtask-dispatcher
+    layout: {col: 8, row: 1}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: tooling
+      label: WORKER · SUB-TASK DISPATCH
+      source: subtask-queue
+      target: openrouter-api
+      batch_per_min: 100
+      config: [[Replicas, "scaled with the queue depth"], [Limiter, "token bucket sized to the OpenRouter limit"]]
+      card:
+        purpose: Takes sub-tasks off the queue and sends each one to OpenRouter with the model the router picked.
+        owner: tooling team (Marcus Chen)
+  - id: subtask-planner
+    use: builtin/worker@1
+    title: subtask-planner
+    layout: {col: 10, row: 0}
+    props:
+      ports: [{id: out, direction: out}]
+      team: tooling
+      label: WORKER · SUB-TASK PLANNER
+      jobs:
+        - {id: plan-reviews, do: enqueue, every_min: 1, count: 4, store: review-tasks, attrs: {source: automated, task: review}}
+      config: [[Labels, "source=automated for planned sub-tasks, source=manual for a person's request"]]
+      card:
+        purpose: The router plugin's planner. Splits a review session into sub-tasks and labels each one with where it came from.
+        owner: tooling team (Marcus Chen)
+  - id: review-tasks
+    use: builtin/queue@1
+    title: review-tasks
+    layout: {col: 10, row: 1}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: tooling
+      label: QUEUE · REVIEW SUB-TASKS
+      first_id: 1200000
+      card:
+        purpose: Review sub-tasks waiting for a runner.
+        owner: tooling team (Marcus Chen)
+  - id: tier1-runner
+    use: builtin/worker@1
+    title: tier1-runner
+    layout: {col: 10, row: 2}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: tooling
+      label: WORKER · TIER 1 RUNNER
+      source: review-tasks
+      target: openrouter-api
+      batch_per_min: 100
+      config: [[Model, "tier 1, the free model"]]
+      card:
+        purpose: Runs sub-tasks on the cheapest tier. Automated review sub-tasks are meant to go to tier 3 instead.
+        owner: tooling team (Marcus Chen)
+  - id: review-floor
+    use: builtin/gate@1
+    title: review floor
+    layout: {col: 11, row: 2}
+    props:
+      team: tooling
+      label: GATE · REVIEW FLOOR
+      target: tier1-runner
+      holds: {source: [automated]}
+      engaged: 1
+      card:
+        purpose: The policy floor for reviews. While engaged, the tier 1 runner leaves automated review sub-tasks alone. A person can still send one by hand.
+        owner: tooling team (Marcus Chen)
+  # ---------- Pi review poster ----------
+  - id: review-results
+    use: builtin/queue@1
+    title: review-results
+    layout: {col: 8, row: 3}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: platform
+      label: QUEUE · FINISHED REVIEWS
+      first_id: 1300000
+      rate_per_min: 6
+      max_attempts: 3
+      card:
+        purpose: Finished Pi reviews waiting to be posted on the pull request.
+        owner: platform team (Ana Souza)
+  - id: review-poster
+    use: builtin/worker@1
+    title: review-poster
+    layout: {col: 9, row: 3}
+    props:
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      team: platform
+      label: WORKER · REVIEW POSTER
+      source: review-results
+      target: github-api
+      batch_per_min: 50
+      config: [[Posts, "one review comment per finished review"], [Retries, "3 attempts, then the message stays dead"]]
+      card:
+        purpose: Pi's review extension. Formats each finished review and posts it on the pull request.
+        owner: platform team (Ana Souza)
+  - id: github-api
+    use: builtin/external_api@1
+    title: GitHub API
+    layout: {col: 10, row: 3}
+    props:
+      ports: [{id: in, direction: in}]
+      team: vendor
+      label: EXTERNAL API · GITHUB
+      card:
+        purpose: GitHub's pull request review endpoint.
+        owner: vendor (GitHub)
+connectors:
+  - {id: c-cli-agent, from: pi-cli.out, to: pi-agent.in, kind: query, protocol: json_rpc}
+  - {id: c-agent-registry, from: pi-agent.out, to: model-registry.in, kind: query, protocol: file}
+  - {id: c-agent-sessions, from: pi-agent.out, to: pi-sessions.in, kind: stream, protocol: file}
+  - {id: c-agent-sandbox, from: pi-agent.out, to: pi-sandbox.in, kind: query, protocol: http}
+  - {id: c-agent-keys, from: pi-agent.out, to: key-vault.in, kind: query, protocol: file}
+  - {id: c-runners-router, from: pi-runners.tasks_out, to: router.tasks_in, kind: query, protocol: json_rpc}
+  - {id: c-router-runners, from: router.results_out, to: pi-runners.results_in, kind: query, protocol: json_rpc}
+  - {id: c-router-gateway, from: router.requests_out, to: llm-gateway.requests_in, kind: query, protocol: rest}
+  - {id: c-gateway-router, from: llm-gateway.responses_out, to: router.responses_in, kind: query, protocol: rest}
+  - {id: c-gateway-meter, from: llm-gateway.usage_out, to: usage-meter.usage_in, kind: stream, protocol: webhook}
+  - {id: c-meter-alerts, from: usage-meter.alerts_out, to: budget-alerts.in, kind: stream, protocol: sqs}
+  - {id: c-relay-events, from: usage-relay.out, to: usage-events.in, kind: stream, protocol: webhook}
+  - {id: c-events-ingest, from: usage-events.out, to: meter-ingest.in, kind: stream, protocol: sqs}
+  - {id: c-ingest-records, from: meter-ingest.out, to: spend-records.in, kind: stream, protocol: sqs}
+  - {id: c-docs-engine, from: policy-docs.out, to: decision-engine.in, kind: batch, protocol: file}
+  - {id: c-harbor-artifacts, from: harbor-ci.out, to: ci-artifacts.in, kind: batch, protocol: s3}
+  - {id: c-traces-sink, from: route-traces.out, to: trace-sink.in, kind: stream, protocol: kafka}
+  - {id: c-sink-table, from: trace-sink.out, to: traces.in, kind: batch, protocol: s3}
+  - {id: c-table-dashboard, from: traces.out, to: decisions-dashboard.in, kind: query, protocol: sql}
+  - {id: c-subq-dispatch, from: subtask-queue.out, to: subtask-dispatcher.in, kind: stream, protocol: sqs}
+  - {id: c-dispatch-api, from: subtask-dispatcher.out, to: openrouter-api.in, kind: query, protocol: rest}
+  - {id: c-planner-reviews, from: subtask-planner.out, to: review-tasks.in, kind: stream, protocol: sqs}
+  - {id: c-reviews-tier1, from: review-tasks.out, to: tier1-runner.in, kind: stream, protocol: sqs}
+  - {id: c-tier1-api, from: tier1-runner.out, to: openrouter-api.in, kind: query, protocol: rest}
+  - {id: c-results-poster, from: review-results.out, to: review-poster.in, kind: stream, protocol: sqs}
+  - {id: c-poster-github, from: review-poster.out, to: github-api.in, kind: query, protocol: rest}
