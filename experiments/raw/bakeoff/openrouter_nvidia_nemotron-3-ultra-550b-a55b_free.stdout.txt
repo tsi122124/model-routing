@@ -1,0 +1,5 @@
+﻿Done! The two bugs were:
+
+1. **`card_fee`**: Was using default `ROUND_HALF_EVEN` (banker's rounding) instead of `ROUND_HALF_UP`. Fixed by importing `ROUND_HALF_UP` and passing it to `quantize()`.
+
+2. **`split_refund`**: Was adding all remainder to the last part instead of distributing extra cents to the earliest parts. Fixed by calculating the remainder as an integer number of cents and distributing one cent each to the first `remainder` parts.

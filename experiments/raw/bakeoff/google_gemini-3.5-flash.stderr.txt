@@ -1,0 +1,7 @@
+﻿docker.exe : Request aborted
+At C:\Users\Tsion Habtesilassei\Desktop\TRP\Week-1\experiments\bakeoff\run-bakeoff.ps1:32 char:5
++     & docker @piArgs > (Join-Path $rawDir "$name.stdout.txt") 2> (Joi ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Request aborted:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

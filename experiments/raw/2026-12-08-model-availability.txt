@@ -1,0 +1,6 @@
+google/gemini-3.5-flash-lite => pi works
+google/gemini-3.8-flash => docker : {"error":{"message":"{\n \"error\": {\n \"code\": 503,\n \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n \"status\": \"UNAVAI
+google/gemini-3.1-pro-preview => docker : {"error":{"message":"{\n \"error\": {\n \"code\": 429,\n \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.
+openrouter/nvidia/nemotron-3.5-lightning:free => pi works
+
+[exited with code 0]
