@@ -1,0 +1,23 @@
+{
+  "policy_version": "0.2.0",
+  "engine": "session_rules",
+  "model_mix": {
+    "cheap": 9,
+    "strong": 15
+  },
+  "requests_sent": {
+    "cheap": 9,
+    "strong": 15
+  },
+  "request_budget": {
+    "cheap": 9,
+    "strong": 31
+  },
+  "switches": 1,
+  "median_latency_ms": 1762.5,
+  "calls_over_latency_target": 0,
+  "list_cost_usd": 0.03737854999999999,
+  "cache_hit_rate": 0.7212394778577529,
+  "estimated_cost_if_pinned_strong_usd": 0.046689166851715314,
+  "estimate_note": "Estimate: same tokens priced on the strong model at its cache-hit share. Not a measured run."
+}

@@ -1,0 +1,52 @@
+{
+  "version": "0.3.0",
+  "enabled": true,
+  "engine": "session_rules",
+  "start_tier": "cheap",
+  "models": {
+    "cheap": {
+      "provider": "openrouter",
+      "id": "nvidia/nemotron-3.5-lightning:free",
+      "thinking": "medium",
+      "price_per_mtok": { "input": 0.05, "output": 0.16, "cache_read": 0.01, "cache_write": 0 },
+      "price_source": "Pi 1.8.0 catalog, paid variant nvidia/nemotron-3.5-lightning. The :free route bills $0, so costs are list-price estimates.",
+      "cache_ttl_s": 300,
+      "prior_cache_hit_share": 0.3
+    },
+    "strong": {
+      "provider": "google",
+      "id": "gemini-3.5-flash-lite",
+      "thinking": "medium",
+      "price_per_mtok": { "input": 0.3, "output": 2.5, "cache_read": 0.03, "cache_write": 0 },
+      "price_source": "Pi 1.8.0 catalog, google/gemini-3.5-flash-lite, read from Pi's per-call cost in sandbox/bakeoff-google_gemini-3.5-flash-lite/usage.jsonl. Chosen over gemini-4-hydrogen because the free tier allows 500 requests a day against 20.",
+      "cache_ttl_s": 300,
+      "prior_cache_hit_share": 0.6
+    }
+  },
+  "cost_ceiling_per_task_usd": 0.5,
+  "latency_target_ms_per_call": 60000,
+  "floors": [
+    { "paths": ["payments/", "auth/"], "min_tier": "strong" }
+  ],
+  "step_up": {
+    "failed_commands": { "count": 2, "window": 3 },
+    "failing_tests_after_edit": true,
+    "repeated_edits_same_file": 3
+  },
+  "step_down": {
+    "requires_tests_passed": true,
+    "quiet_calls": 5,
+    "max_payback_calls": 5
+  },
+  "no_switch": {
+    "min_calls_between_switches": 5,
+    "unless_cache_cold": true
+  },
+  "retry_failover": {
+    "on_errors": ["429", "503", "overloaded", "high demand"]
+  },
+  "request_budget": { "cheap": null, "strong": null },
+  "subtask": { "enabled": true, "default_tier": "cheap", "max_turns": 12 },
+  "first_call_overhead_tokens": 1638,
+  "first_call_overhead_source": "Pi's system prompt and tool definitions, which route() does not see in request.messages. Measured in an end-to-end Pi run: call 1 reported 1,681 prompt tokens against 43 estimated from messages. From call 2 the estimate starts from the last reported prompt, so this applies to call 1 only."
+}

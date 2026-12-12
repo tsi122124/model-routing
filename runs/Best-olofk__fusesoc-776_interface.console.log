@@ -1,0 +1,27 @@
+LiteLLM could not resolve model 'router/auto'; passing it unchanged to the agent. For an OpenAI-compatible endpoint, use openai/<model-id> with OPENAI_API_KEY and OPENAI_BASE_URL. Use --api-format if supported, or --api-key-name and --base-url to override the connection.
+LiteLLM could not resolve model 'router/auto'; passing it unchanged to the agent. For an OpenAI-compatible endpoint, use openai/<model-id> with OPENAI_API_KEY and OPENAI_BASE_URL. Use --api-format if supported, or --api-key-name and --base-url to override the connection.
+14:25:25 - LiteLLM:WARNING: fetch.rs:115 - LiteLLM: model cost map fetch attempt 1/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed); retrying in 2.3s
+  1/1 Mean: 1.000 ---------------------------------------- 0:06:55 0:00:00
+adhoc • pi • router/auto
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 6m 55s
+Results written to C:\Users\Tsion 
+Habtesilassei\Desktop\TRP\Week-1\runs\Best-olofk__fusesoc-776_interface\result.
+json
+Inspect results by running `harbor view C:\Users\Tsion 
+Habtesilassei\Desktop\TRP\Week-1\runs`
+Share results by running `harbor upload C:\Users\Tsion 
+Habtesilassei\Desktop\TRP\Week-1\runs\Best-olofk__fusesoc-776_interface`
+

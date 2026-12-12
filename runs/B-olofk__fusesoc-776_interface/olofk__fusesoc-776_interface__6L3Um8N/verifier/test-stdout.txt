@@ -1,0 +1,116 @@
+Updated 1 path from 861c8f6
+============================= test session starts ==============================
+collecting ... collected 15 items
+
+tests/test_coremanager.py::test_deptree FAILED                           [  6%]
+tests/test_coremanager.py::test_copyto FAILED                            [ 13%]
+tests/test_coremanager.py::test_export FAILED                            [ 20%]
+tests/test_coremanager.py::test_override FAILED                          [ 26%]
+tests/test_coremanager.py::test_virtual FAILED                           [ 33%]
+tests/test_coremanager.py::test_virtual_conflict FAILED                  [ 40%]
+tests/test_coremanager.py::test_virtual_non_deterministic_virtual FAILED [ 46%]
+tests/test_coremanager.py::test_mapping_success_cases FAILED             [ 53%]
+tests/test_coremanager.py::test_mapping_failure_cases FAILED             [ 60%]
+tests/test_coremanager.py::test_lockfile FAILED                          [ 66%]
+tests/test_coremanager.py::test_lockfile_partial_warning FAILED          [ 73%]
+tests/test_coremanager.py::test_lockfile_version_warning FAILED          [ 80%]
+tests/test_coremanager.py::test_lockfile_no_file FAILED                  [ 86%]
+tests/test_coremanager.py::test_lockfile_no_file_create FAILED           [ 93%]
+tests/test_coremanager.py::test_find_cores_records_parse_errors FAILED   [100%]
+
+=================================== FAILURES ===================================
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:12:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:127:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:182:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:230:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:253:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:298:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:335:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:380:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:449:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:478:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:530:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:583:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:638:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:693:   File "/testbed/fusesoc/coremanager.py", line 334
+E     File "/testbed/fusesoc/coremanager.py", line 334
+        logger.warning(
+                       ^
+    IndentationError: unindent does not match any outer indentation level
+/testbed/tests/test_coremanager.py:746:   File "/testbed/fusesoc/coremanager.py", line 334
+=========================== short test summary info ============================
+FAILED tests/test_coremanager.py::test_deptree -   File "/testbed/fusesoc/cor...
+FAILED tests/test_coremanager.py::test_copyto -   File "/testbed/fusesoc/core...
+FAILED tests/test_coremanager.py::test_export -   File "/testbed/fusesoc/core...
+FAILED tests/test_coremanager.py::test_override -   File "/testbed/fusesoc/co...
+FAILED tests/test_coremanager.py::test_virtual -   File "/testbed/fusesoc/cor...
+FAILED tests/test_coremanager.py::test_virtual_conflict -   File "/testbed/fu...
+FAILED tests/test_coremanager.py::test_virtual_non_deterministic_virtual -   ...
+FAILED tests/test_coremanager.py::test_mapping_success_cases -   File "/testb...
+FAILED tests/test_coremanager.py::test_mapping_failure_cases -   File "/testb...
+FAILED tests/test_coremanager.py::test_lockfile -   File "/testbed/fusesoc/co...
+FAILED tests/test_coremanager.py::test_lockfile_partial_warning -   File "/te...
+FAILED tests/test_coremanager.py::test_lockfile_version_warning -   File "/te...
+FAILED tests/test_coremanager.py::test_lockfile_no_file -   File "/testbed/fu...
+FAILED tests/test_coremanager.py::test_lockfile_no_file_create -   File "/tes...
+FAILED tests/test_coremanager.py::test_find_cores_records_parse_errors -   Fi...
+============================== 15 failed in 0.46s ==============================
+Updated 1 path from 861c8f6
+SWE-rebench results:
+FAILED

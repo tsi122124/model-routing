@@ -1,0 +1,29 @@
+LiteLLM could not resolve model 'router/auto'; passing it unchanged to the agent. For an OpenAI-compatible endpoint, use openai/<model-id> with OPENAI_API_KEY and OPENAI_BASE_URL. Use --api-format if supported, or --api-key-name and --base-url to override the connection.
+LiteLLM could not resolve model 'router/auto'; passing it unchanged to the agent. For an OpenAI-compatible endpoint, use openai/<model-id> with OPENAI_API_KEY and OPENAI_BASE_URL. Use --api-format if supported, or --api-key-name and --base-url to override the connection.
+15:01:23 - LiteLLM:WARNING: fetch.rs:115 - LiteLLM: model cost map fetch attempt 1/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed); retrying in 2.9s
+15:01:30 - LiteLLM:WARNING: fetch.rs:115 - LiteLLM: model cost map fetch attempt 2/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed); retrying in 7.7s
+15:01:43 - LiteLLM:WARNING: get_model_cost_map.py:427 - LiteLLM: Remote model cost map was not installed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed (after 3 attempts)). Keeping the local backup.
+  1/1 Mean: 0.000 ---------------------------------------- 0:05:32 0:00:00
+adhoc • pi • router/auto
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 5m 32s
+Results written to C:\Users\Tsion 
+Habtesilassei\Desktop\TRP\Week-1\runs\Best-sigma67__ytmusicapi-909_interface\re
+sult.json
+Inspect results by running `harbor view C:\Users\Tsion 
+Habtesilassei\Desktop\TRP\Week-1\runs`
+Share results by running `harbor upload C:\Users\Tsion 
+Habtesilassei\Desktop\TRP\Week-1\runs\Best-sigma67__ytmusicapi-909_interface`
+
