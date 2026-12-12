@@ -19,6 +19,7 @@ Before every LLM call, the router picks a cheap or a strong model. An engine sug
 | [scripts/run_heldout.sh](scripts/run_heldout.sh) | Runs B, A and Best on the held-out tasks |
 | [scripts/make_results.py](scripts/make_results.py) | Builds the results tables from the run folders only |
 | [scripts/check_no_keys.py](scripts/check_no_keys.py) | Fails if any API key value is in a file Git would commit |
+| [scripts/show_decision.py](scripts/show_decision.py) | Prints one decision record next to the usage the provider reported, with line numbers |
 | [HELDOUT.md](HELDOUT.md) | The five held-out task ids |
 | [POLICY.md](POLICY.md) | Each rule, its setting, its trace name and its code. Changelog |
 | [DESIGN.md](DESIGN.md) | Architecture, switch-cost model, context integrity, Harbor integration |
@@ -75,6 +76,12 @@ python scripts/make_results.py
 ```
 
 In an interactive Pi session, `/route` explains the last five decisions and `/route off` pins one model.
+
+Check one decision against the provider's numbers:
+
+```powershell
+python scripts/show_decision.py traces/olofk__fusesoc-776_interface.jsonl 10
+```
 
 ## Results
 
