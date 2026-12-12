@@ -1,0 +1,17 @@
+Skipping image OS validation for hb__1512c8c062012f25805d22a90ae87d49: docker inspect returned 1
+Running command: set -euo pipefail; tar -xzf /tmp/pi-bundle.tgz -C "$HOME" && rm -f /tmp/pi-bundle.tgz && . ~/.nvm/nvm.sh && pi --version
+Command outputs captured
+Running command: pi_instruction_7bd15be850aa4d60aa1d560b4912376a="$PI_INSTRUCTION_7BD15BE850AA4D60AA1D560B4912376A"; unset PI_INSTRUCTION_7BD15BE850AA4D60AA1D560B4912376A; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_7bd15be850aa4d60aa1d560b4912376a" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model router/auto --extension /tmp/routed-pi/router.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to C:\Users\Tsion Habtesilassei\Desktop\TRP\Week-1\runs\Best-pyinfra-dev__pyinfra-1679_interface\pyinfra-dev__pyinfra-1679_interf__aiH9sYc\agent\trajectory.json
+Collecting main service artifacts

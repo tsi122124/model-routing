@@ -1,0 +1,25 @@
+14:42:01 - LiteLLM:WARNING: fetch.rs:115 - LiteLLM: model cost map fetch attempt 1/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed); retrying in 3.7s
+  1/1 Mean: 0.000 ---------------------------------------- 0:12:03 0:00:00
+adhoc • pi • nvidia/nemotron-3.5-lightning:free
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 12m 3s
+Results written to C:\Users\Tsion 
+Habtesilassei\Desktop\TRP\Week-1\runs\B-sigma67__ytmusicapi-909_interface\resul
+t.json
+Inspect results by running `harbor view C:\Users\Tsion 
+Habtesilassei\Desktop\TRP\Week-1\runs`
+Share results by running `harbor upload C:\Users\Tsion 
+Habtesilassei\Desktop\TRP\Week-1\runs\B-sigma67__ytmusicapi-909_interface`
+

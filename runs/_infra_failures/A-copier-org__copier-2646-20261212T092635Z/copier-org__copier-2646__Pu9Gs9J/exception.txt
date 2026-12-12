@@ -1,0 +1,47 @@
+Traceback (most recent call last):
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\single_step.py", line 77, in _run_agent
+    await self._run_agent_phase(
+    ...<5 lines>...
+    )
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 800, in _run_agent_phase
+    await wait_for_real_time(
+    ...<6 lines>...
+    )
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\deadline.py", line 56, in wait_for_real_time
+    result = await aw
+             ^^^^^^^^
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 202, in wrapper
+    return await fn(self, instruction, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\pi.py", line 558, in run
+    await self.exec_as_agent(
+    ...<24 lines>...
+    )
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1126, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+        environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NonZeroAgentExitCodeError: Command failed (exit 1): pi_instruction_63a3a9c0c1d84021879a75ef8ed35be9="$PI_INSTRUCTION_63A3A9C0C1D84021879A75EF8ED35BE9"; unset PI_INSTRUCTION_63A3A9C0C1D84021879A75EF8ED35BE9; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_63a3a9c0c1d84021879a75ef8ed35be9" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model google/gemini-3.5-flash-lite --extension /tmp/harbor-pi-agent/max-turns.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+stdout: {"type":"session","version":3,"id":"01a26992-72f4-71ca-9046-874d75876486","timestamp":"2026-12-12T09:25:35.095Z","cwd":"/testbed"}
+No API key found for google.
+
+Use /login to log into a provider via OAuth or API key. See:
+  /root/.nvm/versions/node/v22.24.0/lib/node_modules/@earendil-works/pi-coding-agent/docs/providers.md
+  /root/.nvm/versions/node/v22.24.0/lib/node_modules/@earendil-works/pi-coding-agent/docs/models.md
+
+stderr: None

@@ -1,0 +1,630 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a269d0-7be5-7673-8885-6bbe393526cf",
+  "agent": {
+    "name": "pi",
+    "version": "1.8.0",
+    "model_name": "google/gemini-3.5-flash-lite"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T10:33:21.450Z",
+      "source": "user",
+      "message": "Onboarding should not block already configured Hermes Web UI deployments, and API keys entered during onboarding should be usable immediately.\n\nHosting providers can preconfigure a Hermes Web UI instance before handing it to a user. In that case, the onboarding wizard should not force an extra settings write when chat is already ready. Separately, when a user enters an API key through onboarding, the running server should be able to use that key immediately instead of requiring a restart.\n\n## Interface",
+      "extra": {
+        "pi_event_id": "a5653536",
+        "pi_parent_id": "6b581c7d"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T10:33:23.649Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_10504970374759634343",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "ls -la"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_10504970374759634343",
+            "content": "total 496\ndrwxrwxrwx 8 root root   4096 May 17  2026 .\ndrwxr-xr-x 1 root root   4096 Dec 12 10:33 ..\n-rw-r--r-- 1 root root     56 May 17  2026 .dockerignore\n-rw-r--r-- 1 root root   1138 May 17  2026 .env.example\ndrwxrwxrwx 8 root root   4096 May 17  2026 .git\ndrwxrwxrwx 3 root root   4096 May 17  2026 .github\n-rw-r--r-- 1 root root    435 May 17  2026 .gitignore\n-rw-r--r-- 1 root root   1915 May 17  2026 AGENTS.md\n-rw-r--r-- 1 root root  79144 May 17  2026 ARCHITECTURE.md\n-rw-r--r-- 1 root root   1834 May 17  2026 BUGS.md\n-rw-r--r-- 1 root root 108171 May 17  2026 CHANGELOG.md\n-rw-r--r-- 1 root root   2415 May 17  2026 Dockerfile\n-rw-r--r-- 1 root root  28448 May 17  2026 HERMES.md\n-rw-r--r-- 1 root root   1083 May 17  2026 LICENSE\n-rw-r--r-- 1 root root  26729 May 17  2026 README.md\n-rw-r--r-- 1 root root  21012 May 17  2026 ROADMAP.md\n-rw-r--r-- 1 root root  51951 May 17  2026 SPRINTS.md\n-rw-r--r-- 1 root root  63398 May 17  2026 TESTING.md\n-rw-r--r-- 1 root root   6280 May 17  2026 THEMES.md\ndrwxrwxrwx 2 root root   4096 May 17  2026 api\n-rw-r--r-- 1 root root   6934 May 17  2026 bootstrap.py\n-rw-r--r-- 1 root root   2148 May 17  2026 docker-compose.two-container.yml\n-rw-r--r-- 1 root root   1572 May 17  2026 docker-compose.yml\n-rw-r--r-- 1 root root  11169 May 17  2026 docker_init.bash\ndrwxrwxrwx 3 root root   4096 May 17  2026 docs\n-rw-r--r-- 1 root root    156 May 17  2026 requirements.txt\n-rw-r--r-- 1 root root   6782 May 17  2026 server.py\n-rwxr-xr-x 1 root root    596 May 17  2026 start.sh\ndrwxrwxrwx 2 root root   4096 May 17  2026 static\ndrwxrwxrwx 2 root root   4096 May 17  2026 tests",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 1982,
+        "completion_tokens": 184,
+        "cached_tokens": 0,
+        "cost_usd": 0.0010546,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 163,
+          "pi_total_tokens": 2166
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "dce8faa6",
+        "pi_parent_id": "a5653536",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "8iIda-eRL6SC28oP6_yJuQI",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T10:33:24.843Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_13441726729508896566",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "pytest tests/ -v"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_13441726729508896566",
+            "content": "tests/test_sprint12.py::test_settings_partial_update PASSED              [ 26%]\ntests/test_sprint12.py::test_pin_session PASSED                          [ 26%]\ntests/test_sprint12.py::test_unpin_session PASSED                        [ 26%]\ntests/test_sprint12.py::test_pinned_in_session_list PASSED               [ 27%]\ntests/test_sprint12.py::test_pinned_persists_on_reload PASSED            [ 27%]\ntests/test_sprint12.py::test_import_session_basic PASSED                 [ 27%]\ntests/test_sprint12.py::test_import_requires_messages PASSED             [ 27%]\ntests/test_sprint12.py::test_import_creates_new_id PASSED                [ 27%]\ntests/test_sprint12.py::test_import_with_pinned PASSED                   [ 27%]\ntests/test_sprint13.py::test_crons_recent_returns_200 PASSED             [ 27%]\ntests/test_sprint13.py::test_crons_recent_with_future_since PASSED       [ 27%]\ntests/test_sprint13.py::test_crons_recent_default_since PASSED           [ 28%]\ntests/test_sprint13.py::test_duplicate_session PASSED                    [ 28%]\ntests/test_sprint13.py::test_pinned_survives_update PASSED               [ 28%]\ntests/test_sprint13.py::test_workspace_add_rejects_nonexistent PASSED    [ 28%]\ntests/test_sprint13.py::test_workspace_add_accepts_real_dir PASSED       [ 28%]\ntests/test_sprint14.py::test_file_rename PASSED                          [ 28%]\ntests/test_sprint14.py::test_file_rename_rejects_path_traversal PASSED   [ 28%]\ntests/test_sprint14.py::test_file_rename_rejects_existing PASSED         [ 29%]\ntests/test_sprint14.py::test_create_dir PASSED                           [ 29%]\ntests/test_sprint14.py::test_create_dir_rejects_existing PASSED          [ 29%]\ntests/test_sprint14.py::test_archive_session PASSED                      [ 29%]\ntests/test_sprint14.py::test_unarchive_session PASSED                    [ 29%]\ntests/test_sprint14.py::test_archived_in_compact PASSED                  [ 29%]\ntests/test_sprint15.py::test_create_project PASSED                       [ 29%]\ntests/test_sprint15.py::test_list_projects_empty PASSED                  [ 29%]\ntests/test_sprint15.py::test_list_projects PASSED                        [ 30%]\ntests/test_sprint15.py::test_rename_project PASSED                       [ 30%]\ntests/test_sprint15.py::test_delete_project PASSED                       [ 30%]\ntests/test_sprint15.py::test_delete_project_unassigns_sessions PASSED    [ 30%]\ntests/test_sprint15.py::test_create_project_requires_name PASSED         [ 30%]\ntests/test_sprint15.py::test_delete_nonexistent_project PASSED           [ 30%]\ntests/test_sprint15.py::test_session_move_to_project PASSED              [ 30%]\ntests/test_sprint15.py::test_session_move_to_unassigned PASSED           [ 30%]\ntests/test_sprint15.py::test_session_project_in_list PASSED              [ 31%]\ntests/test_sprint15.py::test_compact_includes_project_id PASSED          [ 31%]\ntests/test_sprint15.py::test_session_move_requires_session_id PASSED     [ 31%]\ntests/test_sprint16.py::test_render_md_pre_pass_converts_strong PASSED   [ 31%]\ntests/test_sprint16.py::test_render_md_has_safety_net PASSED             [ 31%]\ntests/test_sprint16.py::test_render_md_stashes_code_blocks PASSED        [ 31%]\ntests/test_sprint16.py::test_render_md_handles_br_tag PASSED             [ 31%]\ntests/test_sprint16.py::test_render_md_no_placeholder_remnants PASSED    [ 32%]\ntests/test_sprint16.py::test_render_md_safe_tag_allowlist_complete PASSED [ 32%]\ntests/test_sprint16.py::test_render_md_markdown_bold PASSED              [ 32%]\ntests/test_sprint16.py::test_render_md_html_strong_passthrough PASSED    [ 32%]\ntests/test_sprint16.py::test_render_md_html_b_tag PASSED                 [ 32%]\ntests/test_sprint16.py::test_render_md_html_em_passthrough PASSED        [ 32%]\ntests/test_sprint16.py::test_render_md_html_i_tag PASSED                 [ 32%]\ntests/test_sprint16.py::test_render_md_html_code_passthrough PASSED      [ 32%]\ntests/test_sprint16.py::test_render_md_html_br_becomes_newline PASSED    [ 33%]\ntests/test_sprint16.py::test_render_md_mixed_markdown_and_html PASSED    [ 33%]\ntests/test_sprint16.py::test_render_md_html_strong_in_list_item PASSED   [ 33%]\ntests/test_sprint16.py::test_render_md_exact_screenshot_content PASSED   [ 33%]\ntests/test_sprint16.py::test_render_md_markdown_bold_in_list_item PASSED [ 33%]\ntests/test_sprint16.py::test_render_md_html_strong_in_blockquote PASSED  [ 33%]\ntests/test_sprint16.py::test_render_md_html_strong_in_heading PASSED     [ 33%]\ntests/test_sprint16.py::test_render_md_xss_in_list_still_blocked PASSED  [ 33%]\ntests/test_sprint16.py::test_render_md_xss_in_blockquote_still_blocked PASSED [ 34%]\ntests/test_sprint16.py::test_render_md_code_span_in_list_protected PASSED [ 34%]\ntests/test_sprint16.py::test_render_md_code_block_protects_html PASSED   [ 34%]\ntests/test_sprint16.py::test_render_md_fenced_code_protects_html PASSED  [ 34%]\ntests/test_sprint16.py::test_render_md_xss_img_tag_escaped PASSED        [ 34%]\ntests/test_sprint16.py::test_render_md_xss_script_tag_escaped PASSED     [ 34%]\ntests/test_sprint16.py::test_render_md_xss_iframe_escaped PASSED         [ 34%]\ntests/test_sprint16.py::test_render_md_xss_svg_onerror_escaped PASSED    [ 35%]\ntests/test_sprint16.py::test_render_md_xss_in_bold_text_escaped PASSED   [ 35%]\ntests/test_sprint16.py::test_render_md_xss_in_html_strong_escaped PASSED [ 35%]\ntests/test_sprint16.py::test_render_md_xss_object_tag_escaped PASSED     [ 35%]\ntests/test_sprint16.py::test_list_bold_only PASSED                       [ 35%]\ntests/test_sprint16.py::test_list_italic_only PASSED                     [ 35%]\ntests/test_sprint16.py::test_list_code_only PASSED                       [ 35%]\ntests/test_sprint16.py::test_list_bold_and_code_mixed PASSED             [ 35%]\ntests/test_sprint16.py::test_list_html_strong_and_code_mixed PASSED      [ 36%]\ntests/test_sprint16.py::test_list_html_em PASSED                         [ 36%]\ntests/test_sprint16.py::test_list_html_b_tag PASSED                      [ 36%]\ntests/test_sprint16.py::test_list_html_i_tag PASSED                      [ 36%]\ntests/test_sprint16.py::test_list_multiple_items_each_formatted PASSED   [ 36%]\ntests/test_sprint16.py::test_list_item_bold_mid_sentence PASSED          [ 36%]\ntests/test_sprint16.py::test_list_item_multiple_bold_spans PASSED        [ 36%]\ntests/test_sprint16.py::test_ordered_list_bold PASSED                    [ 36%]\ntests/test_sprint16.py::test_ordered_list_html_strong PASSED             [ 37%]\ntests/test_sprint16.py::test_ordered_list_code_spans PASSED              [ 37%]\ntests/test_sprint16.py::test_indented_list_item_bold PASSED              [ 37%]\ntests/test_sprint16.py::test_blockquote_plain PASSED                     [ 37%]\ntests/test_sprint16.py::test_blockquote_bold PASSED                      [ 37%]\ntests/test_sprint16.py::test_blockquote_html_strong PASSED               [ 37%]\ntests/test_sprint16.py::test_blockquote_code_span PASSED                 [ 37%]\ntests/test_sprint16.py::test_blockquote_mixed_formatting PASSED          [ 38%]\ntests/test_sprint16.py::test_blockquote_xss_blocked PASSED               [ 38%]\ntests/test_sprint16.py::test_heading_h1_bold PASSED                      [ 38%]\ntests/test_sprint16.py::test_heading_h2_html_strong PASSED               [ 38%]\ntests/test_sprint16.py::test_heading_h3_code PASSED                      [ 38%]\ntests/test_sprint16.py::test_heading_xss_blocked PASSED                  [ 38%]\ntests/test_sprint16.py::test_paragraph_bold_renders PASSED               [ 38%]\ntests/test_sprint16.py::test_paragraph_html_strong_renders PASSED        [ 38%]\ntests/test_sprint16.py::test_paragraph_html_code_renders PASSED          [ 39%]\ntests/test_sprint16.py::test_paragraph_br_creates_line_break PASSED      [ 39%]\ntests/test_sprint16.py::test_multiple_paragraphs_separated PASSED        [ 39%]\ntests/test_sprint16.py::test_table_structure_in_ui_js PASSED             [ 39%]\ntests/test_sprint16.py::test_br_in_list_item PASSED                      [ 39%]\ntests/test_sprint16.py::test_br_self_closing_in_paragraph PASSED         [ 39%]\ntests/test_sprint16.py::test_no_double_escaping_ampersand PASSED         [ 39%]\ntests/test_sprint16.py::test_no_double_escaping_lt_in_code PASSED        [ 39%]\ntests/test_sprint16.py::test_strong_text_not_double_escaped PASSED       [ 40%]\ntests/test_sprint16.py::test_inline_md_helper_in_ui_js PASSED            [ 40%]\ntests/test_sprint16.py::test_inline_md_used_in_list_handler PASSED       [ 40%]\ntests/test_sprint16.py::test_inline_md_used_in_blockquote_handler PASSED [ 40%]\ntests/test_sprint16.py::test_sessions_js_has_svg_icons PASSED            [ 40%]\ntests/test_sprint16.py::test_sessions_js_has_dropdown_actions PASSED     [ 40%]\ntests/test_sprint16.py::test_style_css_has_session_actions_dropdown PASSED [ 40%]\ntests/test_sprint16.py::test_style_css_active_session_uses_gold PASSED   [ 41%]\ntests/test_sprint16.py::test_sessions_js_uses_action_menu_not_per_row_buttons PASSED [ 41%]\ntests/test_sprint17.py::test_settings_send_key_default PASSED            [ 41%]\ntests/test_sprint17.py::test_settings_save_send_key PASSED               [ 41%]\ntests/test_sprint17.py::test_settings_invalid_send_key_rejected PASSED   [ 41%]\ntests/test_sprint17.py::test_settings_unknown_key_ignored PASSED         [ 41%]\ntests/test_sprint17.py::test_static_commands_js_served PASSED            [ 41%]\ntests/test_sprint17.py::test_list_workspace_root PASSED                  [ 41%]\ntests/test_sprint19.py::test_auth_status_disabled PASSED                 [ 42%]\ntests/test_sprint19.py::test_login_when_auth_disabled PASSED             [ 42%]\ntests/test_sprint19.py::test_all_routes_accessible_without_auth PASSED   [ 42%]\ntests/test_sprint19.py::test_login_page_served PASSED                    [ 42%]\ntests/test_sprint19.py::test_security_headers_on_json PASSED             [ 42%]\ntests/test_sprint19.py::test_security_headers_on_health PASSED           [ 42%]\ntests/test_sprint19.py::test_cache_control_no_store PASSED               [ 42%]\ntests/test_sprint19.py::test_settings_password_hash_not_exposed PASSED   [ 42%]\ntests/test_sprint19.py::test_settings_save_preserves_other_fields PASSED [ 43%]\ntests/test_sprint19.py::test_settings_password_hash_not_directly_settable PASSED [ 43%]\ntests/test_sprint2.py::test_raw_endpoint_serves_png PASSED               [ 43%]\ntests/test_sprint2.py::test_raw_endpoint_serves_jpeg PASSED              [ 43%]\ntests/test_sprint2.py::test_raw_endpoint_serves_svg PASSED               [ 43%]\ntests/test_sprint2.py::test_raw_endpoint_path_traversal_blocked PASSED   [ 43%]\ntests/test_sprint2.py::test_raw_endpoint_missing_file_returns_404 PASSED [ 43%]\ntests/test_sprint2.py::test_md_file_returns_text_via_api_file PASSED     [ 44%]\ntests/test_sprint2.py::test_md_file_with_table PASSED                    [ 44%]\ntests/test_sprint2.py::test_file_listing_includes_images PASSED          [ 44%]\ntests/test_sprint20.py::test_mic_button_present_in_html PASSED           [ 44%]\ntests/test_sprint20.py::test_mic_button_has_mic_btn_class PASSED         [ 44%]\ntests/test_sprint20.py::test_mic_button_hidden_by_default PASSED         [ 44%]\ntests/test_sprint20.py::test_mic_button_has_title PASSED                 [ 44%]\ntests/test_sprint20.py::test_mic_status_div_present PASSED               [ 44%]\ntests/test_sprint20.py::test_mic_status_hidden_by_default PASSED         [ 45%]\ntests/test_sprint20.py::test_mic_status_has_mic_dot PASSED               [ 45%]\ntests/test_sprint20.py::test_mic_status_has_listening_text PASSED        [ 45%]\ntests/test_sprint20.py::test_mic_button_svg_microphone_shape PASSED      [ 45%]\ntests/test_sprint20.py::test_mic_button_inside_composer_left PASSED      [ 45%]\ntests/test_sprint20.py::test_mic_btn_css_rule_exists PASSED              [ 45%]\ntests/test_sprint20.py::test_mic_btn_recording_state_css PASSED          [ 45%]\ntests/test_sprint20.py::test_mic_recording_color_red PASSED              [ 45%]\ntests/test_sprint20.py::test_mic_recording_has_animation PASSED          [ 46%]\ntests/test_sprint20.py::test_mic_pulse_keyframes_defined PASSED          [ 46%]\ntests/test_sprint20.py::test_mic_status_css_rule_exists PASSED           [ 46%]\ntests/test_sprint20.py::test_mic_dot_css_rule_exists PASSED              [ 46%]\ntests/test_sprint20.py::test_mic_btn_has_transition PASSED               [ 46%]\ntests/test_sprint20.py::test_boot_js_serves_ok PASSED                    [ 46%]\ntests/test_sprint20.py::test_boot_js_speech_recognition_check PASSED     [ 46%]\ntests/test_sprint20.py::test_boot_js_recognition_config PASSED           [ 47%]\ntests/test_sprint20.py::test_boot_js_recognition_not_continuous PASSED   [ 47%]\ntests/test_sprint20.py::test_boot_js_recognition_interim_results PASSED  [ 47%]\ntests/test_sprint20.py::test_boot_js_recognition_lang_en PASSED          [ 47%]\ntests/test_sprint20.py::test_boot_js_onresult_handler PASSED             [ 47%]\ntests/test_sprint20.py::test_boot_js_onend_handler PASSED                [ 47%]\ntests/test_sprint20.py::test_boot_js_onerror_handler PASSED              [ 47%]\ntests/test_sprint20.py::test_boot_js_not_allowed_error_message PASSED    [ 47%]\ntests/test_sprint20.py::test_boot_js_no_speech_error_message PASSED      [ 48%]\ntests/test_sprint20.py::test_boot_js_network_error_message PASSED        [ 48%]\ntests/test_sprint20.py::test_boot_js_mic_active_flag PASSED              [ 48%]\ntests/test_sprint20.py::test_boot_js_mic_recording_class_toggle PASSED   [ 48%]\ntests/test_sprint20.py::test_boot_js_mic_status_toggle PASSED            [ 48%]\ntests/test_sprint20.py::test_boot_js_send_stops_mic PASSED               [ 48%]\ntests/test_sprint20.py::test_boot_js_btn_mic_onclick PASSED              [ 48%]\ntests/test_sprint20.py::test_boot_js_recognition_start PASSED            [ 48%]\ntests/test_sprint20.py::test_boot_js_recognition_stop PASSED             [ 49%]\ntests/test_sprint20.py::test_boot_js_iife_guard PASSED                   [ 49%]\ntests/test_sprint20.py::test_boot_js_browser_unsupported_return PASSED   [ 49%]\ntests/test_sprint20.py::test_boot_js_shows_mic_button_when_supported PASSED [ 49%]\ntests/test_sprint20.py::test_boot_js_show_toast_on_error PASSED          [ 49%]\ntests/test_sprint20.py::test_boot_js_autoresize_called PASSED            [ 49%]\ntests/test_sprint20.py::test_boot_js_prefix_variable_declared PASSED     [ 49%]\ntests/test_sprint20.py::test_boot_js_prefix_captured_on_start PASSED     [ 50%]\ntests/test_sprint20.py::test_boot_js_onresult_prepends_prefix PASSED     [ 50%]\ntests/test_sprint20.py::test_boot_js_onend_commits_with_prefix PASSED    [ 50%]\ntests/test_sprint20.py::test_boot_js_prefix_reset_on_stop PASSED         [ 50%]\ntests/test_sprint20.py::test_boot_js_auto_space_between_prefix_and_transcript PASSED [ 50%]\ntests/test_sprint20.py::test_attach_button_still_wired PASSED            [ 50%]\ntests/test_sprint20.py::test_file_input_onchange_still_wired PASSED      [ 50%]\ntests/test_sprint20.py::test_index_html_still_has_send_button PASSED     [ 50%]\ntests/test_sprint20.py::test_index_html_still_has_attach_button PASSED   [ 51%]\ntests/test_sprint20b.py::test_send_button_present PASSED                 [ 51%]\ntests/test_sprint20b.py::test_send_button_disabled_by_default PASSED     [ 51%]\ntests/test_sprint20b.py::test_send_button_no_text_label PASSED           [ 51%]\ntests/test_sprint20b.py::test_send_button_has_svg_icon PASSED            [ 51%]\ntests/test_sprint20b.py::test_send_button_has_title_attribute PASSED     [ 51%]\ntests/test_sprint20b.py::test_send_button_svg_arrow_up PASSED            [ 51%]\ntests/test_sprint20b.py::test_send_btn_is_circle PASSED                  [ 51%]\ntests/test_sprint20b.py::test_send_btn_fixed_dimensions PASSED           [ 52%]\ntests/test_sprint20b.py::test_send_btn_no_old_padding PASSED             [ 52%]\ntests/test_sprint20b.py::test_send_btn_blue_background PASSED            [ 52%]\ntests/test_sprint20b.py::test_send_btn_has_transition PASSED             [ 52%]\ntests/test_sprint20b.py::test_send_btn_has_box_shadow PASSED             [ 52%]\ntests/test_sprint20b.py::test_send_btn_hover_has_scale PASSED            [ 52%]\ntests/test_sprint20b.py::test_send_btn_active_shrinks PASSED             [ 52%]\ntests/test_sprint20b.py::test_send_btn_disabled_rule_exists PASSED       [ 52%]\ntests/test_sprint20b.py::test_send_btn_visible_class_defined PASSED      [ 53%]\ntests/test_sprint20b.py::test_send_pop_in_keyframes_defined PASSED       [ 53%]\ntests/test_sprint20b.py::test_send_pop_in_uses_scale PASSED              [ 53%]\ntests/test_sprint20b.py::test_send_pop_in_uses_opacity PASSED            [ 53%]\ntests/test_sprint20b.py::test_send_btn_mobile_override_no_padding PASSED [ 53%]\ntests/test_sprint20b.py::test_ui_js_update_send_btn_function PASSED      [ 53%]\ntests/test_sprint20b.py::test_update_send_btn_checks_content PASSED      [ 53%]\ntests/test_sprint20b.py::test_update_send_btn_checks_pending_files PASSED [ 54%]\ntests/test_sprint20b.py::test_update_send_btn_uses_visible_class PASSED  [ 54%]\ntests/test_sprint20b.py::test_update_send_btn_uses_disabled PASSED       [ 54%]\ntests/test_sprint20b.py::test_set_busy_calls_update_send_btn PASSED      [ 54%]\ntests/test_sprint20b.py::test_render_tray_calls_update_send_btn PASSED   [ 54%]\ntests/test_sprint20b.py::test_boot_js_input_calls_update_send_btn PASSED [ 54%]\ntests/test_sprint20b.py::test_auto_resize_calls_update_send_btn PASSED   [ 54%]\ntests/test_sprint20b.py::test_send_button_still_has_send_btn_class PASSED [ 54%]\ntests/test_sprint20b.py::test_ui_js_set_busy_calls_update_send_btn PASSED [ 55%]\ntests/test_sprint20b.py::test_index_html_attach_button_unchanged PASSED  [ 55%]\ntests/test_sprint20b.py::test_send_function_still_exists PASSED          [ 55%]\ntests/test_sprint23.py::test_new_session_has_usage_fields PASSED         [ 55%]\ntests/test_sprint23.py::test_session_compact_has_usage_fields PASSED     [ 55%]\ntests/test_sprint23.py::test_session_usage_defaults_zero PASSED          [ 55%]\ntests/test_sprint23.py::test_skills_content_requires_name SKIPPED (r...) [ 55%]\ntests/test_sprint23.py::test_skills_content_has_linked_files_key PASSED  [ 55%]\ntests/test_sprint23.py::test_skills_content_file_path_traversal_rejected PASSED [ 56%]\ntests/test_sprint23.py::test_skills_content_wildcard_name_rejected PASSED [ 56%]\ntests/test_sprint23.py::test_cron_create_accepts_skills PASSED           [ 56%]\ntests/test_sprint23.py::test_tool_calls_have_real_names PASSED           [ 56%]\ntests/test_sprint26.py::test_settings_default_theme PASSED               [ 56%]\ntests/test_sprint26.py::test_settings_set_theme_light PASSED             [ 56%]\ntests/test_sprint26.py::test_settings_set_theme_solarized PASSED         [ 56%]\ntests/test_sprint26.py::test_settings_set_theme_monokai PASSED           [ 57%]\ntests/test_sprint26.py::test_settings_set_theme_nord PASSED              [ 57%]\ntests/test_sprint26.py::test_settings_set_theme_slate PASSED             [ 57%]\ntests/test_sprint26.py::test_settings_custom_theme_accepted PASSED       [ 57%]\ntests/test_sprint26.py::test_theme_does_not_break_other_settings PASSED  [ 57%]\ntests/test_sprint26.py::test_theme_survives_round_trip PASSED            [ 57%]\ntests/test_sprint27.py::test_settings_default_bot_name PASSED            [ 57%]\ntests/test_sprint27.py::test_settings_set_bot_name PASSED                [ 57%]\ntests/test_sprint27.py::test_settings_bot_name_special_chars PASSED      [ 58%]\ntests/test_sprint27.py::test_settings_empty_bot_name_defaults_to_hermes PASSED [ 58%]\ntests/test_sprint27.py::test_settings_whitespace_bot_name_defaults_to_hermes PASSED [ 58%]\ntests/test_sprint27.py::test_login_page_shows_default_bot_name PASSED    [ 58%]\ntests/test_sprint27.py::test_login_page_shows_custom_bot_name PASSED     [ 58%]\ntests/test_sprint27.py::test_login_page_empty_name_does_not_crash PASSED [ 58%]\ntests/test_sprint27.py::test_login_page_xss_escaped PASSED               [ 58%]\ntests/test_sprint28.py::test_personalities_empty_when_none_exist PASSED  [ 58%]\ntests/test_sprint28.py::test_personalities_lists_from_config PASSED      [ 59%]\ntests/test_sprint28.py::test_personalities_returns_empty_when_none_configured PASSED [ 59%]\ntests/test_sprint28.py::test_personalities_skips_non_dict_config PASSED  [ 59%]\ntests/test_sprint28.py::test_set_personality_valid PASSED                [ 59%]\ntests/test_sprint28.py::test_set_personality_persists_in_compact PASSED  [ 59%]\ntests/test_sprint28.py::test_clear_personality_sets_null PASSED          [ 59%]\ntests/test_sprint28.py::test_set_personality_not_found_returns_404 PASSED [ 59%]\ntests/test_sprint28.py::test_set_personality_nonexistent_returns_404 PASSED [ 60%]\ntests/test_sprint28.py::test_set_personality_missing_session_returns_404 PASSED [ 60%]\ntests/test_sprint29.py::TestCSRF::test_no_origin_no_referer_allowed PASSED [ 60%]\ntests/test_sprint29.py::TestCSRF::test_cross_origin_post_rejected PASSED [ 60%]\ntests/test_sprint29.py::TestCSRF::test_same_origin_post_allowed PASSED   [ 60%]\ntests/test_sprint29.py::TestCSRF::test_same_origin_referer_allowed PASSED [ 60%]\ntests/test_sprint29.py::TestLoginRateLimit::test_rate_limit_triggers_429 PASSED [ 60%]\ntests/test_sprint29.py::TestLoginRateLimit::test_rate_limit_resets_after_window PASSED [ 60%]\ntests/test_sprint29.py::TestLoginRateLimit::test_rate_limit_endpoint_returns_429 PASSED [ 61%]\ntests/test_sprint29.py::TestSessionIDValidation::test_hex_session_id_loads PASSED [ 61%]\ntests/test_sprint29.py::TestSessionIDValidation::test_new_format_session_id_passes_validation PASSED [ 61%]\ntests/test_sprint29.py::TestSessionIDValidation::test_non_hex_session_id_rejected PASSED [ 61%]\ntests/test_sprint29.py::TestSessionIDValidation::test_empty_session_id_rejected PASSED [ 61%]\ntests/test_sprint29.py::TestSanitizeError::test_unix_path_stripped PASSED [ 61%]\ntests/test_sprint29.py::TestSanitizeError::test_nested_unix_path_stripped PASSED [ 61%]\ntests/test_sprint29.py::TestSanitizeError::test_no_path_unchanged PASSED [ 61%]\ntests/test_sprint29.py::TestSanitizeError::test_windows_path_stripped PASSED [ 62%]\ntests/test_sprint29.py::TestSanitizeError::test_live_404_does_not_leak_path PASSED [ 62%]\ntests/test_sprint29.py::TestSecureCookieFlag::test_getattr_safe_on_plain_socket PASSED [ 62%]\ntests/test_sprint29.py::TestSecureCookieFlag::test_secure_flag_not_set_for_plain_http PASSED [ 62%]\ntests/test_sprint29.py::TestHMACLength::test_session_token_sig_is_32_chars PASSED [ 62%]\ntests/test_sprint29.py::TestHMACLength::test_verify_session_rejects_old_16char_sig PASSED [ 62%]\ntests/test_sprint29.py::TestSkillsPathTraversal::test_traversal_rejected PASSED [ 62%]\ntests/test_sprint29.py::TestSkillsPathTraversal::test_valid_skill_accepted SKIPPED [ 63%]\ntests/test_sprint29.py::TestContentDisposition::test_html_file_forced_download PASSED [ 63%]\ntests/test_sprint29.py::TestContentDisposition::test_dangerous_mime_types_set_complete PASSED [ 63%]\ntests/test_sprint29.py::TestPasswordHashing::test_hash_password_is_hex PASSED [ 63%]\ntests/test_sprint29.py::TestPasswordHashing::test_hash_password_is_deterministic_with_same_salt PASSED [ 63%]\ntests/test_sprint29.py::TestPasswordHashing::test_hash_password_different_inputs_differ PASSED [ 63%]\ntests/test_sprint29.py::TestPasswordHashing::test_hash_password_longer_than_sha256 PASSED [ 63%]\ntests/test_sprint29.py::TestPasswordHashing::test_save_settings_stores_64char_hex_hash PASSED [ 63%]\ntests/test_sprint29.py::TestStartupWarning::test_warning_code_present_in_server PASSED [ 64%]\ntests/test_sprint29.py::TestSSRFCheck::test_ssrf_guard_code_present_in_config PASSED [ 64%]\ntests/test_sprint29.py::TestSSRFCheck::test_known_local_providers_whitelisted PASSED [ 64%]\ntests/test_sprint29.py::TestENVLock::test_env_lock_importable_from_streaming PASSED [ 64%]\ntests/test_sprint29.py::TestENVLock::test_env_lock_importable_in_routes PASSED [ 64%]\ntests/test_sprint3.py::test_crons_list SKIPPED (requires hermes-agen...) [ 64%]\ntests/test_sprint3.py::test_crons_list_has_required_fields SKIPPED (...) [ 64%]\ntests/test_sprint3.py::test_crons_output_requires_job_id SKIPPED (re...) [ 64%]\ntests/test_sprint3.py::test_crons_output_real_job SKIPPED (requires ...) [ 65%]\ntests/test_sprint3.py::test_crons_pause_requires_job_id PASSED           [ 65%]\ntests/test_sprint3.py::test_crons_resume_requires_job_id PASSED          [ 65%]\ntests/test_sprint3.py::test_crons_run_nonexistent SKIPPED (requires ...) [ 65%]\ntests/test_sprint3.py::test_skills_list SKIPPED (requires hermes-age...) [ 65%]\ntests/test_sprint3.py::test_skills_list_has_required_fields SKIPPED      [ 65%]\ntests/test_sprint3.py::test_skills_content_known SKIPPED (requires h...) [ 65%]\ntests/test_sprint3.py::test_skills_content_requires_name SKIPPED (re...) [ 66%]\ntests/test_sprint3.py::test_skills_search_returns_subset SKIPPED (re...) [ 66%]\ntests/test_sprint3.py::test_memory_returns_both_files PASSED             [ 66%]\ntests/test_sprint3.py::test_memory_content_is_string PASSED              [ 66%]\ntests/test_sprint3.py::test_memory_has_mtime PASSED                      [ 66%]\ntests/test_sprint3.py::test_session_update_requires_session_id PASSED    [ 66%]\ntests/test_sprint3.py::test_session_delete_requires_session_id PASSED    [ 66%]\ntests/test_sprint3.py::test_chat_start_requires_session_id PASSED        [ 66%]\ntests/test_sprint3.py::test_chat_start_requires_message PASSED           [ 67%]\ntests/test_sprint3.py::test_session_update_unknown_id_returns_404 PASSED [ 67%]\ntests/test_sprint3.py::test_session_search_returns_matches PASSED        [ 67%]\ntests/test_sprint3.py::test_session_search_empty_query_returns_all PASSED [ 67%]\ntests/test_sprint3.py::test_session_search_no_results PASSED             [ 67%]\ntests/test_sprint30.py::TestApprovalCardHTML::test_approval_card_has_four_buttons PASSED [ 67%]\ntests/test_sprint30.py::TestApprovalCardHTML::test_approval_buttons_have_ids PASSED [ 67%]\ntests/test_sprint30.py::TestApprovalCardHTML::test_approval_heading_has_data_i18n PASSED [ 67%]\ntests/test_sprint30.py::TestApprovalCardHTML::test_approval_buttons_have_data_i18n_labels PASSED [ 68%]\ntests/test_sprint30.py::TestApprovalCardHTML::test_approval_once_button_has_kbd_badge PASSED [ 68%]\ntests/test_sprint30.py::TestApprovalCardHTML::test_approval_card_has_aria_roles PASSED [ 68%]\ntests/test_sprint30.py::TestApprovalCardCSS::test_btn_disabled_style_present PASSED [ 68%]\ntests/test_sprint30.py::TestApprovalCardCSS::test_btn_loading_class_present PASSED [ 68%]\ntests/test_sprint30.py::TestApprovalCardCSS::test_approval_kbd_style_present PASSED [ 68%]\ntests/test_sprint30.py::TestApprovalCardCSS::test_approval_kbd_hidden_on_mobile PASSED [ 68%]\ntests/test_sprint30.py::TestApprovalCardCSS::test_btn_transform_on_hover PASSED [ 69%]\ntests/test_sprint30.py::TestApprovalCardCSS::test_four_choice_styles_present PASSED [ 69%]\ntests/test_sprint30.py::TestApprovalI18nKeys::test_english_locale_has_all_approval_keys PASSED [ 69%]\ntests/test_sprint30.py::TestApprovalI18nKeys::test_chinese_locale_has_all_approval_keys PASSED [ 69%]\ntests/test_sprint30.py::TestApprovalI18nKeys::test_approval_heading_english_value PASSED [ 69%]\ntests/test_sprint30.py::TestApprovalI18nKeys::test_approval_btn_once_english_value PASSED [ 69%]\ntests/test_sprint30.py::TestApprovalI18nKeys::test_approval_btn_deny_english_value PASSED [ 69%]\ntests/test_sprint30.py::TestApprovalMessagesJS::test_show_approval_card_re_enables_buttons PASSED [ 69%]\ntests/test_sprint30.py::TestApprovalMessagesJS::test_respond_disables_buttons_immediately PASSED [ 70%]\ntests/test_sprint30.py::TestApprovalMessagesJS::test_respond_uses_i18n_for_error PASSED [ 70%]\ntests/test_sprint30.py::TestApprovalMessagesJS::test_show_card_applies_locale_to_dom PASSED [ 70%]\ntests/test_sprint30.py::TestApprovalMessagesJS::test_show_card_focuses_once_button PASSED [ 70%]\ntests/test_sprint30.py::TestApprovalKeyboardShortcut::test_enter_shortcut_present_in_boot_js PASSED [ 70%]\ntests/test_sprint30.py::TestApprovalKeyboardShortcut::test_enter_shortcut_checks_card_visible PASSED [ 70%]\ntests/test_sprint30.py::TestApprovalKeyboardShortcut::test_enter_shortcut_guards_input_elements PASSED [ 70%]\ntests/test_sprint30.py::TestStreamingApprovalScoping::test_unreg_notify_initialised_to_none PASSED [ 70%]\ntests/test_sprint30.py::TestStreamingApprovalScoping::test_finally_checks_unreg_notify_not_none PASSED [ 71%]\ntests/test_sprint30.py::TestStreamingApprovalScoping::test_approval_registered_flag_present PASSED [ 71%]\ntests/test_sprint30.py::TestApprovalRespondHTTP::test_respond_ok_with_all_choices PASSED [ 71%]\ntests/test_sprint30.py::TestApprovalRespondHTTP::test_respond_rejects_bad_choice PASSED [ 71%]\ntests/test_sprint30.py::TestApprovalRespondHTTP::test_respond_requires_session_id PASSED [ 71%]\ntests/test_sprint30.py::TestApprovalRespondHTTP::test_respond_returns_choice_field PASSED [ 71%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_approval_min_visible_ms_constant_present PASSED [ 71%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_hide_approval_card_has_force_parameter PASSED [ 72%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_hide_approval_card_checks_force_flag PASSED [ 72%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_approval_hide_timer_variable_present PASSED [ 72%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_approval_visible_since_variable_present PASSED [ 72%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_approval_signature_variable_present PASSED [ 72%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_respond_approval_calls_hide_with_force PASSED [ 72%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_stream_done_calls_hide_with_force PASSED [ 72%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_poll_loop_still_uses_no_force PASSED [ 72%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_show_approval_card_signature_dedup PASSED [ 73%]\ntests/test_sprint30.py::TestApprovalCardTimerLogic::test_clear_approval_hide_timer_helper_present PASSED [ 73%]\ntests/test_sprint31.py::TestWriteEndpointToConfig::test_writes_base_url PASSED [ 73%]\ntests/test_sprint31.py::TestWriteEndpointToConfig::test_writes_api_key PASSED [ 73%]\ntests/test_sprint31.py::TestWriteEndpointToConfig::test_writes_both PASSED [ 73%]\ntests/test_sprint31.py::TestWriteEndpointToConfig::test_merges_with_existing_config PASSED [ 73%]\ntests/test_sprint31.py::TestWriteEndpointToConfig::test_noop_when_both_none PASSED [ 73%]\ntests/test_sprint31.py::TestWriteEndpointToConfig::test_noop_when_both_empty_strings PASSED [ 73%]\ntests/test_sprint31.py::TestProfileCreateAPIWithEndpoint::test_api_route_accepts_base_url PASSED [ 74%]\ntests/test_sprint31.py::TestProfileCreateAPIWithEndpoint::test_api_route_writes_base_url_to_config PASSED [ 74%]\ntests/test_sprint31.py::TestProfileCreateAPIWithEndpoint::test_api_route_rejects_invalid_base_url PASSED [ 74%]\ntests/test_sprint32.py::TestAutoInstallAgentDeps::test_installs_from_requirements_txt PASSED [ 74%]\ntests/test_sprint32.py::TestAutoInstallAgentDeps::test_falls_back_to_pyproject PASSED [ 74%]\ntests/test_sprint32.py::TestAutoInstallAgentDeps::test_skips_when_agent_dir_missing PASSED [ 74%]\ntests/test_sprint32.py::TestAutoInstallAgentDeps::test_skips_when_no_install_file PASSED [ 74%]\ntests/test_sprint32.py::TestAutoInstallAgentDeps::test_tolerates_pip_failure PASSED [ 75%]\ntests/test_sprint32.py::TestAutoInstallAgentDeps::test_tolerates_timeout PASSED [ 75%]\ntests/test_sprint33.py::test_index_has_shared_app_dialog_markup PASSED   [ 75%]\ntests/test_sprint33.py::test_app_dialog_css_rules_exist PASSED           [ 75%]\ntests/test_sprint33.py::test_ui_js_exposes_shared_dialog_helpers PASSED  [ 75%]\ntests/test_sprint33.py::test_no_native_confirm_calls_remain_in_static_js PASSED [ 75%]\ntests/test_sprint33.py::test_no_native_prompt_calls_remain_in_static_js PASSED [ 75%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_returns_false_when_auth_json_absent PASSED [ 75%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_openai_codex_with_access_token PASSED [ 76%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_openai_codex_with_refresh_token_only PASSED [ 76%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_copilot_with_api_key PASSED [ 76%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_empty_tokens_returns_false PASSED [ 76%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_missing_provider_key_in_auth_json PASSED [ 76%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_unknown_provider_not_in_oauth_list PASSED [ 76%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_nous_provider_recognized PASSED [ 76%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_qwen_oauth_provider_recognized PASSED [ 76%]\ntests/test_sprint34.py::TestProviderOAuthAuthenticated::test_empty_provider_string_returns_false PASSED [ 77%]\ntests/test_sprint34.py::TestStatusFromRuntimeOAuth::test_copilot_ready_when_api_key_in_auth_json PASSED [ 77%]\ntests/test_sprint34.py::TestStatusFromRuntimeOAuth::test_openai_codex_ready_when_token_in_auth_json PASSED [ 77%]\ntests/test_sprint34.py::TestStatusFromRuntimeOAuth::test_copilot_not_ready_without_credentials PASSED [ 77%]\ntests/test_sprint34.py::TestStatusFromRuntimeOAuth::test_oauth_incomplete_note_mentions_hermes_auth PASSED [ 77%]\ntests/test_sprint34.py::TestStatusFromRuntimeOAuth::test_oauth_incomplete_note_does_not_say_api_key PASSED [ 77%]\ntests/test_sprint34.py::TestStatusFromRuntimeOAuth::test_standard_provider_incomplete_note_still_says_api_key PASSED [ 77%]\ntests/test_sprint34.py::TestOnboardingStatusApiOAuth::test_status_endpoint_returns_200 PASSED [ 77%]\ntests/test_sprint34.py::TestOnboardingStatusApiOAuth::test_onboarding_status_has_chat_ready_field PASSED [ 78%]\ntests/test_sprint34.py::TestOnboardingStatusApiOAuth::test_status_setup_state_valid_values PASSED [ 78%]\ntests/test_sprint34.py::test_control_center_resets_active_section_on_close PASSED [ 78%]\ntests/test_sprint34.py::test_control_center_tab_highlight_on_open PASSED [ 78%]\ntests/test_sprint34.py::TestApplyOnboardingSetupUnsupportedProvider::test_openai_codex_does_not_raise PASSED [ 78%]\ntests/test_sprint34.py::TestApplyOnboardingSetupUnsupportedProvider::test_copilot_does_not_raise PASSED [ 78%]\ntests/test_sprint34.py::TestApplyOnboardingSetupUnsupportedProvider::test_nous_does_not_raise PASSED [ 78%]\ntests/test_sprint34.py::TestApplyOnboardingSetupUnsupportedProvider::test_unsupported_provider_marks_onboarding_complete PASSED [ 79%]\ntests/test_sprint34.py::TestApplyOnboardingSetupUnsupportedProvider::test_unsupported_provider_returns_status_dict PASSED [ 79%]\ntests/test_sprint35.py::test_panel_max_raised_to_1200 PASSED             [ 79%]\ntests/test_sprint35.py::test_panel_max_is_not_500 PASSED                 [ 79%]\ntests/test_sprint35.py::test_messages_inner_has_responsive_breakpoints PASSED [ 79%]\ntests/test_sprint35.py::test_messages_inner_no_hardcoded_800px PASSED    [ 79%]\ntests/test_sprint35.py::test_messages_inner_breakpoint_values PASSED     [ 79%]\ntests/test_sprint35.py::test_render_file_breadcrumb_function_exists PASSED [ 79%]\ntests/test_sprint35.py::test_render_file_breadcrumb_called_from_open_file PASSED [ 80%]\ntests/test_sprint35.py::test_breadcrumb_has_root_segment PASSED          [ 80%]\ntests/test_sprint35.py::test_breadcrumb_segments_use_correct_classes PASSED [ 80%]\ntests/test_sprint35.py::test_clear_preview_calls_render_breadcrumb PASSED [ 80%]\ntests/test_sprint35.py::test_breadcrumb_bar_in_index_html PASSED         [ 80%]\ntests/test_sprint35.py::test_breadcrumb_css_rules_exist PASSED           [ 80%]\ntests/test_sprint36.py::TestCancelStreamCleanup::test_clears_active_stream_id PASSED [ 80%]\ntests/test_sprint36.py::TestCancelStreamCleanup::test_calls_set_busy_false PASSED [ 80%]\ntests/test_sprint36.py::TestCancelStreamCleanup::test_calls_set_status_empty PASSED [ 81%]\ntests/test_sprint36.py::TestCancelStreamCleanup::test_hides_cancel_button PASSED [ 81%]\ntests/test_sprint36.py::TestCancelStreamCleanup::test_cleanup_not_inside_try_block PASSED [ 81%]\ntests/test_sprint36.py::TestCancelStreamErrorPath::test_catch_block_does_not_call_set_status_cancel_failed PASSED [ 81%]\ntests/test_sprint36.py::test_sse_cancel_handler_still_present PASSED     [ 81%]\ntests/test_sprint36.py::test_sse_cancel_handler_calls_set_busy PASSED    [ 81%]\ntests/test_sprint36.py::test_cancel_failed_i18n_key_exists_in_all_locales PASSED [ 81%]\ntests/test_sprint37.py::test_workspace_panel_saves_to_localstorage PASSED [ 82%]\ntests/test_sprint37.py::test_workspace_panel_save_inside_set_mode PASSED [ 82%]\ntests/test_sprint37.py::test_workspace_panel_saves_open_value PASSED     [ 82%]\ntests/test_sprint37.py::test_workspace_panel_saves_closed_value PASSED   [ 82%]\ntests/test_sprint37.py::test_workspace_panel_restored_on_boot PASSED     [ 82%]\ntests/test_sprint37.py::test_workspace_panel_restore_sets_browse_mode PASSED [ 82%]\ntests/test_sprint37.py::test_workspace_panel_restore_before_sync PASSED  [ 82%]\ntests/test_sprint38.py::test_think_regex_has_no_anchor PASSED            [ 82%]\ntests/test_sprint38.py::test_gemma_regex_has_no_anchor PASSED            [ 83%]\ntests/test_sprint38.py::test_think_content_removal_uses_replace_not_slice PASSED [ 83%]\ntests/test_sprint38.py::test_gemma_content_removal_uses_replace_not_slice PASSED [ 83%]\ntests/test_sprint38.py::test_stream_display_trims_before_startswith PASSED [ 83%]\ntests/test_sprint38.py::test_stream_display_uses_trimmed_for_startswith PASSED [ 83%]\ntests/test_sprint38.py::test_stream_display_partial_tag_uses_trimmed PASSED [ 83%]\ntests/test_sprint38.py::test_stream_display_trims_return_after_close PASSED [ 83%]\ntests/test_sprint38.py::test_no_anchored_think_regex_in_ui_js PASSED     [ 83%]\ntests/test_sprint38.py::test_no_anchored_gemma_regex_in_ui_js PASSED     [ 84%]\ntests/test_sprint4.py::test_server_running_from_new_location PASSED      [ 84%]\ntests/test_sprint4.py::test_static_css_served PASSED                     [ 84%]\ntests/test_sprint4.py::test_static_unknown_file_404 PASSED               [ 84%]\ntests/test_sprint4.py::test_session_rename PASSED                        [ 84%]\ntests/test_sprint4.py::test_session_rename_persists PASSED               [ 84%]\ntests/test_sprint4.py::test_session_rename_truncates PASSED              [ 84%]\ntests/test_sprint4.py::test_session_rename_requires_fields PASSED        [ 85%]\ntests/test_sprint4.py::test_session_rename_unknown_id PASSED             [ 85%]\ntests/test_sprint4.py::test_session_search_returns_matches PASSED        [ 85%]\ntests/test_sprint4.py::test_session_search_empty_query_returns_all PASSED [ 85%]\ntests/test_sprint4.py::test_session_search_no_results PASSED             [ 85%]\ntests/test_sprint4.py::test_file_create PASSED                           [ 85%]\ntests/test_sprint4.py::test_file_create_requires_fields PASSED           [ 85%]\ntests/test_sprint4.py::test_file_create_duplicate_rejected PASSED        [ 85%]\ntests/test_sprint4.py::test_file_delete PASSED                           [ 86%]\ntests/test_sprint4.py::test_file_delete_missing_returns_404 PASSED       [ 86%]\ntests/test_sprint4.py::test_file_delete_path_traversal_blocked PASSED    [ 86%]\ntests/test_sprint4.py::test_list_requires_session_id PASSED              [ 86%]\ntests/test_sprint4.py::test_file_requires_session_id PASSED              [ 86%]\ntests/test_sprint4.py::test_file_requires_path PASSED                    [ 86%]\ntests/test_sprint4.py::test_new_session_inherits_workspace SKIPPED (...) [ 86%]\ntests/test_sprint5.py::test_server_running_from_new_location PASSED      [ 86%]\ntests/test_sprint5.py::test_app_js_served PASSED                         [ 87%]\ntests/test_sprint5.py::test_workspaces_list PASSED                       [ 87%]\ntests/test_sprint5.py::test_workspace_add_valid SKIPPED (requires he...) [ 87%]\ntests/test_sprint5.py::test_workspace_add_validates_existence PASSED     [ 87%]\ntests/test_sprint5.py::test_workspace_add_validates_is_dir PASSED        [ 87%]\ntests/test_sprint5.py::test_workspace_add_no_duplicate PASSED            [ 87%]\ntests/test_sprint5.py::test_workspace_add_requires_path PASSED           [ 87%]\ntests/test_sprint5.py::test_workspace_remove PASSED                      [ 88%]\ntests/test_sprint5.py::test_workspace_rename SKIPPED (requires herme...) [ 88%]\ntests/test_sprint5.py::test_workspace_rename_unknown PASSED              [ 88%]\ntests/test_sprint5.py::test_last_workspace_updates_on_session_update SKIPPED [ 88%]\ntests/test_sprint5.py::test_file_save PASSED                             [ 88%]\ntests/test_sprint5.py::test_file_save_requires_fields PASSED             [ 88%]\ntests/test_sprint5.py::test_file_save_nonexistent_returns_404 PASSED     [ 88%]\ntests/test_sprint5.py::test_file_save_path_traversal_blocked PASSED      [ 88%]\ntests/test_sprint5.py::test_session_index_created_after_save PASSED      [ 89%]\ntests/test_sprint5.py::test_sessions_endpoint_returns_sorted PASSED      [ 89%]\ntests/test_sprint5.py::test_new_session_inherits_last_workspace SKIPPED  [ 89%]\ntests/test_sprint6.py::test_index_html_served PASSED                     [ 89%]\ntests/test_sprint6.py::test_index_html_file_exists PASSED                [ 89%]\ntests/test_sprint6.py::test_server_py_has_no_html_string PASSED          [ 89%]\ntests/test_sprint6.py::test_approval_respond_requires_session_id PASSED  [ 89%]\ntests/test_sprint6.py::test_approval_respond_rejects_invalid_choice PASSED [ 89%]\ntests/test_sprint6.py::test_file_raw_requires_session_id PASSED          [ 90%]\ntests/test_sprint6.py::test_file_raw_unknown_session PASSED              [ 90%]\ntests/test_sprint6.py::test_cron_create_requires_prompt PASSED           [ 90%]\ntests/test_sprint6.py::test_cron_create_requires_schedule PASSED         [ 90%]\ntests/test_sprint6.py::test_cron_create_invalid_schedule PASSED          [ 90%]\ntests/test_sprint6.py::test_cron_create_success SKIPPED (requires he...) [ 90%]\ntests/test_sprint6.py::test_session_export_requires_session_id PASSED    [ 90%]\ntests/test_sprint6.py::test_session_export_unknown_session PASSED        [ 91%]\ntests/test_sprint6.py::test_session_export_returns_json PASSED           [ 91%]\ntests/test_sprint6.py::test_static_index_has_resize_handles PASSED       [ 91%]\ntests/test_sprint6.py::test_app_js_has_resize_logic PASSED               [ 91%]\ntests/test_sprint7.py::test_health_has_active_streams PASSED             [ 91%]\ntests/test_sprint7.py::test_health_has_uptime_seconds PASSED             [ 91%]\ntests/test_sprint7.py::test_session_search_empty_returns_all PASSED      [ 91%]\ntests/test_sprint7.py::test_session_search_content_params_accepted PASSED [ 91%]\ntests/test_sprint7.py::test_session_search_returns_count PASSED          [ 92%]\ntests/test_sprint7.py::test_cron_update_requires_job_id PASSED           [ 92%]\ntests/test_sprint7.py::test_cron_update_unknown_job_404 SKIPPED (req...) [ 92%]\ntests/test_sprint7.py::test_cron_delete_requires_job_id PASSED           [ 92%]\ntests/test_sprint7.py::test_cron_delete_unknown_404 SKIPPED (require...) [ 92%]\ntests/test_sprint7.py::test_skill_save_requires_name PASSED              [ 92%]\ntests/test_sprint7.py::test_skill_save_requires_content PASSED           [ 92%]\ntests/test_sprint7.py::test_skill_save_invalid_name_rejected PASSED      [ 92%]\ntests/test_sprint7.py::test_skill_save_delete_roundtrip SKIPPED (req...) [ 93%]\ntests/test_sprint7.py::test_skill_delete_requires_name PASSED            [ 93%]\ntests/test_sprint7.py::test_skill_delete_unknown_404 SKIPPED (requir...) [ 93%]\ntests/test_sprint7.py::test_memory_write_requires_section PASSED         [ 93%]\ntests/test_sprint7.py::test_memory_write_requires_content PASSED         [ 93%]\ntests/test_sprint7.py::test_memory_write_invalid_section PASSED          [ 93%]\ntests/test_sprint7.py::test_memory_write_read_roundtrip PASSED           [ 93%]\ntests/test_sprint8.py::test_session_clear_requires_session_id PASSED     [ 94%]\ntests/test_sprint8.py::test_session_clear_unknown_session_404 PASSED     [ 94%]\ntests/test_sprint8.py::test_session_clear_wipes_messages PASSED          [ 94%]\ntests/test_sprint8.py::test_session_clear_returns_session_compact PASSED [ 94%]\ntests/test_sprint8.py::test_session_truncate_requires_session_id PASSED  [ 94%]\ntests/test_sprint8.py::test_session_truncate_requires_keep_count PASSED  [ 94%]\ntests/test_sprint8.py::test_session_truncate_unknown_session_404 PASSED  [ 94%]\ntests/test_sprint8.py::test_session_truncate_returns_messages PASSED     [ 94%]\ntests/test_sprint8.py::test_app_js_contains_edit_message PASSED          [ 95%]\ntests/test_sprint8.py::test_app_js_contains_regenerate PASSED            [ 95%]\ntests/test_sprint8.py::test_app_js_contains_clear_conversation PASSED    [ 95%]\ntests/test_sprint8.py::test_app_js_contains_highlight_code PASSED        [ 95%]\ntests/test_sprint8.py::test_index_html_contains_prism PASSED             [ 95%]\ntests/test_sprint8.py::test_index_html_contains_clear_button PASSED      [ 95%]\ntests/test_sprint9.py::test_ui_js_served PASSED                          [ 95%]\ntests/test_sprint9.py::test_workspace_js_served PASSED                   [ 95%]\ntests/test_sprint9.py::test_sessions_js_served PASSED                    [ 96%]\ntests/test_sprint9.py::test_messages_js_served PASSED                    [ 96%]\ntests/test_sprint9.py::test_panels_js_served PASSED                      [ 96%]\ntests/test_sprint9.py::test_boot_js_served PASSED                        [ 96%]\ntests/test_sprint9.py::test_app_js_no_longer_referenced_in_html PASSED   [ 96%]\ntests/test_sprint9.py::test_module_load_order_correct PASSED             [ 96%]\ntests/test_sprint9.py::test_no_duplicate_function_definitions PASSED     [ 96%]\ntests/test_sprint9.py::test_all_functions_present_across_modules PASSED  [ 97%]\ntests/test_tls_support.py::TestTLSConfigFlag::test_tls_enabled_false_when_env_absent PASSED [ 97%]\ntests/test_tls_support.py::TestTLSConfigFlag::test_tls_enabled_false_when_only_cert_set PASSED [ 97%]\ntests/test_tls_support.py::TestTLSConfigFlag::test_tls_enabled_true_when_both_env_set PASSED [ 97%]\ntests/test_tls_support.py::TestTLSEndToEnd::test_http_without_tls_still_works PASSED [ 97%]\ntests/test_tls_support.py::TestTLSEndToEnd::test_https_server_responds_to_health PASSED [ 97%]\ntests/test_tls_support.py::TestTLSEndToEnd::test_tls_startup_failure_fallback_to_http PASSED [ 97%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_fetch_failure_returns_network_error_message PASSED [ 97%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_fetch_failure_does_not_attempt_pull PASSED [ 98%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_diverged_history_returns_reset_hard_command PASSED [ 98%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_diverged_history_message_contains_compare_ref PASSED [ 98%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_diverged_matching_is_case_insensitive PASSED [ 98%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_no_tracking_returns_set_upstream_command PASSED [ 98%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_no_tracking_alternate_phrasing PASSED [ 98%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_no_tracking_message_contains_compare_ref PASSED [ 98%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_generic_failure_includes_truncated_git_output PASSED [ 98%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_generic_failure_empty_output_shows_sentinel PASSED [ 99%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_generic_failure_does_not_set_diverged PASSED [ 99%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_successful_update_still_returns_ok PASSED [ 99%]\ntests/test_update_checker.py::TestApplyUpdateDiagnostics::test_fetch_failure_for_agent_target PASSED [ 99%]\ntests/test_updates.py::test_run_git_returns_stderr_on_failure PASSED     [ 99%]\ntests/test_updates.py::test_run_git_returns_stdout_when_no_stderr PASSED [ 99%]\ntests/test_updates.py::test_run_git_returns_exit_code_when_no_output PASSED [ 99%]\ntests/test_updates.py::test_split_remote_ref_splits_tracking_ref PASSED  [100%]\n\n=================================== FAILURES ===================================\n_________ test_onboarding_setup_openrouter_writes_real_config_and_env __________\n\n    @_needs_yaml\n    def test_onboarding_setup_openrouter_writes_real_config_and_env():\n        data, status = post(\n            \"/api/onboarding/setup\",\n            {\n                \"provider\": \"openrouter\",\n                \"model\": \"anthropic/claude-sonnet-4.6\",\n                \"api_key\": \"sk-or-test\",\n            },\n        )\n>       assert status == 200\nE       assert 500 == 200\n\ntests/test_onboarding_mvp.py:96: AssertionError\n__________ test_onboarding_setup_custom_endpoint_writes_runtime_files __________\n\n    @_needs_yaml\n    def test_onboarding_setup_custom_endpoint_writes_runtime_files():\n        data, status = post(\n            \"/api/onboarding/setup\",\n            {\n                \"provider\": \"custom\",\n                \"model\": \"google/gemma-3-27b-it\",\n                \"base_url\": \"http://localhost:4000/v1\",\n                \"api_key\": \"sk-custom-test\",\n            },\n        )\n>       assert status == 200\nE       assert 500 == 200\n\ntests/test_onboarding_mvp.py:124: AssertionError\n___________ test_onboarding_setup_detects_incomplete_saved_provider ____________\n\n    @_needs_yaml\n    def test_onboarding_setup_detects_incomplete_saved_provider():\n        status, code = post(\n            \"/api/onboarding/setup\",\n            {\n                \"provider\": \"anthropic\",\n                \"model\": \"claude-sonnet-4.6\",\n                \"api_key\": \"sk-ant-test\",\n            },\n        )\n>       assert code == 200\nE       assert 500 == 200\n\ntests/test_onboarding_mvp.py:154: AssertionError\n______________ test_onboarding_setup_rejects_api_key_with_newline ______________\n\n    @_needs_yaml\n    def test_onboarding_setup_rejects_api_key_with_newline():\n        \"\"\"API keys containing embedded newlines must be rejected to prevent .env injection.\"\"\"\n        injected_key = \"sk-bad\" + chr(10) + \"OTHER_KEY=injected\"\n        data, status = post(\n            \"/api/onboarding/setup\",\n            {\n                \"provider\": \"openrouter\",\n                \"model\": \"anthropic/claude-sonnet-4.6\",\n                \"api_key\": injected_key,\n            },\n        )\n>       assert status == 400\nE       assert 500 == 400\n\ntests/test_onboarding_mvp.py:243: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_onboarding_mvp.py::test_onboarding_setup_openrouter_writes_real_config_and_env\nFAILED tests/test_onboarding_mvp.py::test_onboarding_setup_custom_endpoint_writes_runtime_files\nFAILED tests/test_onboarding_mvp.py::test_onboarding_setup_detects_incomplete_saved_provider\nFAILED tests/test_onboarding_mvp.py::test_onboarding_setup_rejects_api_key_with_newline\n================== 4 failed, 722 passed, 42 skipped in 19.48s ==================\n\n[Showing lines 215-853 of 853 (50.0KB limit). Full output: /tmp/pi-bash-6b830cd424e8ad07.log]\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 3038,
+        "completion_tokens": 43,
+        "cached_tokens": 0,
+        "cost_usd": 0.0010188999999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 20,
+          "pi_total_tokens": 3081
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "4dfa5be0",
+        "pi_parent_id": "48595951",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "9CIda9PwEd6Bxs0PvM-BgQM",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T10:33:46.793Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_6694912887943614660",
+          "function_name": "read",
+          "arguments": {
+            "path": "tests/test_onboarding_mvp.py",
+            "limit": 200,
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_6694912887943614660",
+            "content": "\"\"\"Onboarding MVP tests \u2014 first-run wizard and provider config persistence.\n\nTests that call /api/onboarding/setup require PyYAML in the test server's\nPython environment (the agent venv). They are skipped when hermes-agent is\nnot installed, since the server falls back to system Python which typically\nlacks pyyaml.\n\"\"\"\nimport json\nimport pathlib\nimport sys\nimport urllib.error\nimport urllib.request\n\nimport pytest\n\nBASE = \"http://127.0.0.1:8788\"\n\n# Check if pyyaml is available \u2014 onboarding setup tests need it on the server\ntry:\n    import yaml as _yaml\n    _HAS_YAML = True\nexcept ImportError:\n    _HAS_YAML = False\n_needs_yaml = pytest.mark.skipif(not _HAS_YAML, reason=\"PyYAML not installed \u2014 onboarding setup tests require it\")\n\n\ndef get(path):\n    with urllib.request.urlopen(BASE + path, timeout=10) as r:\n        return json.loads(r.read()), r.status\n\n\ndef post(path, body=None):\n    req = urllib.request.Request(\n        BASE + path,\n        data=json.dumps(body or {}).encode(),\n        headers={\"Content-Type\": \"application/json\"},\n    )\n    try:\n        with urllib.request.urlopen(req, timeout=10) as r:\n            return json.loads(r.read()), r.status\n    except urllib.error.HTTPError as e:\n        return json.loads(e.read()), e.code\n\n\ndef _server_hermes_home() -> pathlib.Path:\n    \"\"\"Get the hermes home path the test server is actually using.\n\n    Using the server's own /api/onboarding/status response is more robust than\n    reading TEST_STATE_DIR from conftest, which can get the wrong path when\n    conftest is imported multiple times under different HERMES_HOME environments\n    (api.config resets HERMES_HOME at module import time via init_profile_state).\n    \"\"\"\n    data, _ = get(\"/api/onboarding/status\")\n    env_path = data.get(\"system\", {}).get(\"env_path\", \"\")\n    if env_path:\n        return pathlib.Path(env_path).parent\n    # Fallback\n    hermes_home = pathlib.Path.home() / \".hermes\"\n    return hermes_home / \"webui-mvp-test\"\n\n\n@pytest.fixture(autouse=True)\ndef clean_hermes_config_files():\n    hermes_home = _server_hermes_home()\n    for rel in (\"config.yaml\", \".env\"):\n        (hermes_home / rel).unlink(missing_ok=True)\n    yield\n    for rel in (\"config.yaml\", \".env\"):\n        (hermes_home / rel).unlink(missing_ok=True)\n\n\n\ndef test_onboarding_status_defaults_incomplete():\n    data, status = get(\"/api/onboarding/status\")\n    assert status == 200\n    assert data[\"completed\"] is False\n    assert data[\"settings\"][\"password_enabled\"] is False\n    assert data[\"system\"][\"provider_configured\"] is False\n    assert data[\"system\"][\"chat_ready\"] is False\n    assert data[\"system\"][\"setup_state\"] in {\"needs_provider\", \"agent_unavailable\"}\n    assert \"provider_note\" in data[\"system\"]\n    assert isinstance(data[\"workspaces\"][\"items\"], list)\n    assert data[\"setup\"][\"providers\"]\n\n\n@_needs_yaml\ndef test_onboarding_setup_openrouter_writes_real_config_and_env():\n    data, status = post(\n        \"/api/onboarding/setup\",\n        {\n            \"provider\": \"openrouter\",\n            \"model\": \"anthropic/claude-sonnet-4.6\",\n            \"api_key\": \"sk-or-test\",\n        },\n    )\n    assert status == 200\n    assert data[\"system\"][\"provider_configured\"] is True\n    assert data[\"system\"][\"provider_ready\"] is True\n    if data[\"system\"][\"imports_ok\"] and data[\"system\"][\"hermes_found\"]:\n        assert data[\"system\"][\"chat_ready\"] is True\n        assert data[\"system\"][\"setup_state\"] == \"ready\"\n    else:\n        assert data[\"system\"][\"chat_ready\"] is False\n        assert data[\"system\"][\"setup_state\"] == \"agent_unavailable\"\n\n    cfg_text = (_server_hermes_home() / \"config.yaml\").read_text(encoding=\"utf-8\")\n    env_text = (_server_hermes_home() / \".env\").read_text(encoding=\"utf-8\")\n    assert \"provider: openrouter\" in cfg_text\n    assert \"default: anthropic/claude-sonnet-4.6\" in cfg_text\n    assert \"OPENROUTER_API_KEY=sk-or-test\" in env_text\n\n\n@_needs_yaml\ndef test_onboarding_setup_custom_endpoint_writes_runtime_files():\n    data, status = post(\n        \"/api/onboarding/setup\",\n        {\n            \"provider\": \"custom\",\n            \"model\": \"google/gemma-3-27b-it\",\n            \"base_url\": \"http://localhost:4000/v1\",\n            \"api_key\": \"sk-custom-test\",\n        },\n    )\n    assert status == 200\n    assert data[\"system\"][\"provider_configured\"] is True\n    assert data[\"system\"][\"provider_ready\"] is True\n    if data[\"system\"][\"imports_ok\"] and data[\"system\"][\"hermes_found\"]:\n        assert data[\"system\"][\"chat_ready\"] is True\n        assert data[\"system\"][\"setup_state\"] == \"ready\"\n    else:\n        assert data[\"system\"][\"chat_ready\"] is False\n        assert data[\"system\"][\"setup_state\"] == \"agent_unavailable\"\n    assert data[\"system\"][\"current_provider\"] == \"custom\"\n    assert data[\"system\"][\"current_base_url\"] == \"http://localhost:4000/v1\"\n\n    cfg_text = (_server_hermes_home() / \"config.yaml\").read_text(encoding=\"utf-8\")\n    env_text = (_server_hermes_home() / \".env\").read_text(encoding=\"utf-8\")\n    assert \"provider: custom\" in cfg_text\n    assert \"default: google/gemma-3-27b-it\" in cfg_text\n    assert \"base_url: http://localhost:4000/v1\" in cfg_text\n    assert \"OPENAI_API_KEY=sk-custom-test\" in env_text\n\n\n@_needs_yaml\ndef test_onboarding_setup_detects_incomplete_saved_provider():\n    status, code = post(\n        \"/api/onboarding/setup\",\n        {\n            \"provider\": \"anthropic\",\n            \"model\": \"claude-sonnet-4.6\",\n            \"api_key\": \"sk-ant-test\",\n        },\n    )\n    assert code == 200\n\n    (_server_hermes_home() / \".env\").unlink(missing_ok=True)\n    data, status_code = get(\"/api/onboarding/status\")\n    assert status_code == 200\n    assert data[\"system\"][\"provider_configured\"] is True\n    assert data[\"system\"][\"provider_ready\"] is False\n    assert data[\"system\"][\"chat_ready\"] is False\n    assert data[\"system\"][\"setup_state\"] in {\"provider_incomplete\", \"agent_unavailable\"}\n\n\n@_needs_yaml\ndef test_onboarding_setup_rejects_missing_custom_base_url():\n    data, status = post(\n        \"/api/onboarding/setup\",\n        {\n            \"provider\": \"custom\",\n            \"model\": \"qwen2.5-coder\",\n            \"api_key\": \"sk-test\",\n        },\n    )\n    assert status == 400\n    assert \"base_url is required\" in data[\"error\"]\n\n\ndef test_onboarding_complete_persists_flag():\n    data, status = post(\"/api/onboarding/complete\", {})\n    assert status == 200\n    assert data[\"completed\"] is True\n\n    settings = json.loads(\n        (_server_hermes_home() / \"settings.json\").read_text(encoding=\"utf-8\")\n    )\n    assert settings[\"onboarding_completed\"] is True\n\n    data2, status2 = get(\"/api/onboarding/status\")\n    assert status2 == 200\n    assert data2[\"completed\"] is True\n\n\ndef test_onboarding_complete_preserves_other_settings():\n    \"\"\"Completing onboarding must not overwrite other user settings.\"\"\"\n    # Use send_key (a safe enum setting) to verify settings preservation\n    # without contaminating bot_name or theme checks in other test files.\n    # Use GET /api/settings (not onboarding status) to check preservation\n    # since the onboarding status only returns a subset of settings fields.\n    try:\n\n[45 more lines in file. Use offset=201 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 21944,
+        "completion_tokens": 119,
+        "cached_tokens": 0,
+        "cost_usd": 0.0068807,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 85,
+          "pi_total_tokens": 22063
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "41fe01e5",
+        "pi_parent_id": "d64a554c",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "CiMda7TQBIzqkdUPkNzr8Qo",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T10:33:47.963Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_5954335230847234006",
+          "function_name": "bash",
+          "arguments": {
+            "command": "venv/bin/python -m pytest tests/test_onboarding_mvp.py -k test_onboarding_setup_openrouter_writes_real_config_and_env --tb=short",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_5954335230847234006",
+            "content": "/bin/bash: line 1: venv/bin/python: No such file or directory\n\n\nCommand exited with code 127",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 24194,
+        "completion_tokens": 127,
+        "cached_tokens": 20410,
+        "cost_usd": 0.002065,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 65,
+          "pi_total_tokens": 24321
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "734b0dd5",
+        "pi_parent_id": "35a7bed8",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "CyMda4T6Eb3bxs0Pw7_98AI",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T10:33:48.919Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_12711732443365759448",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "which pytest; which python3; python3 -m pytest tests/test_onboarding_mvp.py -k test_onboarding_setup_openrouter_writes_real_config_and_env"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_12711732443365759448",
+            "content": "/opt/conda/envs/testbed/bin/pytest\n/opt/conda/bin/python3\n/opt/conda/bin/python3: No module named pytest\n\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 24362,
+        "completion_tokens": 104,
+        "cached_tokens": 20402,
+        "cost_usd": 0.00206006,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 42,
+          "pi_total_tokens": 24466
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "e4cf3b1c",
+        "pi_parent_id": "5fe73102",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "DCMda-qxGcHbvdIPuLSQqA8",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-12T10:33:49.849Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_471127849430694442",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "conda env list; which pytest"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_471127849430694442",
+            "content": "# conda environments:\n#\nbase                     /opt/conda\ntestbed                  /opt/conda/envs/testbed\n\n/opt/conda/envs/testbed/bin/pytest",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 24522,
+        "completion_tokens": 36,
+        "cached_tokens": 22434,
+        "cost_usd": 0.00138942,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 12,
+          "pi_total_tokens": 24558
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "687903dc",
+        "pi_parent_id": "a5031810",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "DSMda5egGcrk7M8P6ufg8Ao",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-12T10:33:52.973Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_15353747463400501773",
+          "function_name": "bash",
+          "arguments": {
+            "command": "/opt/conda/envs/testbed/bin/python -m pytest tests/test_onboarding_mvp.py -k test_onboarding_setup_openrouter_writes_real_config_and_env --tb=long",
+            "timeout": 30
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_15353747463400501773",
+            "content": "============================= test session starts ==============================\nplatform linux -- Python 3.13.13, pytest-9.0.3, pluggy-1.6.0\nrootdir: /testbed\nplugins: timeout-2.4.0\ncollected 9 items / 8 deselected / 1 selected\n\ntests/test_onboarding_mvp.py F                                           [100%]\n\n=================================== FAILURES ===================================\n_________ test_onboarding_setup_openrouter_writes_real_config_and_env __________\n\n    @_needs_yaml\n    def test_onboarding_setup_openrouter_writes_real_config_and_env():\n        data, status = post(\n            \"/api/onboarding/setup\",\n            {\n                \"provider\": \"openrouter\",\n                \"model\": \"anthropic/claude-sonnet-4.6\",\n                \"api_key\": \"sk-or-test\",\n            },\n        )\n>       assert status == 200\nE       assert 500 == 200\n\ntests/test_onboarding_mvp.py:96: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_onboarding_mvp.py::test_onboarding_setup_openrouter_writes_real_config_and_env\n======================= 1 failed, 8 deselected in 1.00s ========================\n\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 24610,
+        "completion_tokens": 163,
+        "cached_tokens": 22425,
+        "cost_usd": 0.0017357499999999999,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 93,
+          "pi_total_tokens": 24773
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "2dd91d0e",
+        "pi_parent_id": "0530f171",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "ECMda9uwFcnRvdIPo-3buQY",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-12T10:33:55.770Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_15995182133508673967",
+          "function_name": "bash",
+          "arguments": {
+            "timeout": 30,
+            "command": "find tests -name \"*.py\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_15995182133508673967",
+            "content": "tests/test_auth_sessions.py\ntests/test_sprint6.py\ntests/test_sprint19.py\ntests/test_sprint20.py\ntests/test_sprint15.py\ntests/test_spanish_locale.py\ntests/test_sprint10.py\ntests/test_sprint36.py\ntests/test_approval_unblock.py\ntests/test_tls_support.py\ntests/test_sprint1.py\ntests/test_onboarding_mvp.py\ntests/test_mobile_layout.py\ntests/conftest.py\ntests/test_gateway_sync.py\ntests/test_sprint13.py\ntests/test_sprint16.py\ntests/test_sprint34.py\ntests/test_sprint5.py\ntests/test_sprint32.py\ntests/test_updates.py\ntests/test_sprint12.py\ntests/test_sprint2.py\ntests/__init__.py\ntests/test_sprint7.py\ntests/test_sprint28.py\ntests/test_cancel_interrupt.py\ntests/test_update_checker.py\ntests/test_sprint35.py\ntests/test_sprint14.py\ntests/test_regressions.py\ntests/test_sprint38.py\ntests/test_sprint37.py\ntests/test_sprint17.py\ntests/test_sprint23.py\ntests/test_sprint27.py\ntests/test_sprint29.py\ntests/test_sprint11.py\ntests/test_sprint30.py\ntests/test_model_resolver.py\ntests/test_sprint8.py\ntests/test_sprint9.py\ntests/test_onboarding_static.py\ntests/test_sprint33.py\ntests/test_sprint20b.py\ntests/test_security_redaction.py\ntests/test_provider_mismatch.py\ntests/test_sprint3.py\ntests/test_sprint31.py\ntests/test_sprint4.py\ntests/test_sprint26.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 25115,
+        "completion_tokens": 127,
+        "cached_tokens": 22419,
+        "cost_usd": 0.00179887,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 102,
+          "pi_total_tokens": 25242
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0433d4e5",
+        "pi_parent_id": "f9f4532d",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "EyMda9H8CLe0kdUPrbaS2Qo",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-12T10:33:56.847Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_1055126649414083188",
+          "function_name": "read",
+          "arguments": {
+            "path": "tests/conftest.py",
+            "limit": 200,
+            "offset": 1
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_1055126649414083188",
+            "content": "\"\"\"\nShared pytest fixtures for webui-mvp tests.\n\nTEST ISOLATION:\n  Tests run against a SEPARATE server instance on port 8788 with a\n  completely separate state directory. Production data is never touched.\n  The test state dir is wiped before each full test run and again on teardown.\n\nPATH DISCOVERY:\n  No hardcoded paths. Discovery order:\n    1. Environment variables (HERMES_WEBUI_AGENT_DIR, HERMES_WEBUI_PYTHON, etc.)\n    2. Sibling checkout heuristics relative to this repo\n    3. Common install paths (~/.hermes/hermes-agent)\n    4. System python3 as a last resort\n\"\"\"\nimport json\nimport os\nimport pathlib\nimport shutil\nimport subprocess\nimport time\nimport urllib.request\nimport urllib.error\nimport pytest\n\n# \u2500\u2500 Repo root discovery \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# conftest.py lives at <repo>/tests/conftest.py\nTESTS_DIR  = pathlib.Path(__file__).parent.resolve()\nREPO_ROOT  = TESTS_DIR.parent.resolve()\nHOME       = pathlib.Path.home()\nHERMES_HOME = pathlib.Path(os.getenv('HERMES_HOME', str(HOME / '.hermes')))\n\n# \u2500\u2500 Test server config \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTEST_PORT      = int(os.getenv('HERMES_WEBUI_TEST_PORT', '8788'))\nTEST_BASE      = f\"http://127.0.0.1:{TEST_PORT}\"\nTEST_STATE_DIR = pathlib.Path(os.getenv(\n    'HERMES_WEBUI_TEST_STATE_DIR',\n    str(HERMES_HOME / 'webui-mvp-test')\n))\nTEST_WORKSPACE = TEST_STATE_DIR / 'test-workspace'\n\n# \u2500\u2500 Server script: always relative to repo root \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nSERVER_SCRIPT = REPO_ROOT / 'server.py'\nif not SERVER_SCRIPT.exists():\n    raise RuntimeError(\n        f\"server.py not found at {SERVER_SCRIPT}. \"\n        \"Is conftest.py in the tests/ subdirectory of the repo?\"\n    )\n\n# \u2500\u2500 Hermes agent discovery (mirrors api/config._discover_agent_dir) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef _discover_agent_dir() -> pathlib.Path:\n    candidates = [\n        os.getenv('HERMES_WEBUI_AGENT_DIR', ''),\n        str(HERMES_HOME / 'hermes-agent'),\n        str(REPO_ROOT.parent / 'hermes-agent'),\n        str(HOME / '.hermes' / 'hermes-agent'),\n        str(HOME / 'hermes-agent'),\n    ]\n    for c in candidates:\n        if not c:\n            continue\n        p = pathlib.Path(c).expanduser()\n        if p.exists() and (p / 'run_agent.py').exists():\n            return p.resolve()\n    return None\n\n# \u2500\u2500 Python discovery (mirrors api/config._discover_python) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef _discover_python(agent_dir) -> str:\n    if os.getenv('HERMES_WEBUI_PYTHON'):\n        return os.getenv('HERMES_WEBUI_PYTHON')\n    if agent_dir:\n        venv_py = agent_dir / 'venv' / 'bin' / 'python'\n        if venv_py.exists():\n            return str(venv_py)\n    local_venv = REPO_ROOT / '.venv' / 'bin' / 'python'\n    if local_venv.exists():\n        return str(local_venv)\n    return shutil.which('python3') or shutil.which('python') or 'python3'\n\nHERMES_AGENT = _discover_agent_dir()\nVENV_PYTHON  = _discover_python(HERMES_AGENT)\n\n# Work dir: agent dir if found, else repo root\nWORKDIR = str(HERMES_AGENT) if HERMES_AGENT else str(REPO_ROOT)\n\n# \u2500\u2500 Agent availability detection \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Tests that require hermes-agent modules (cron, skills, approval, chat/stream)\n# are skipped when the agent isn't installed, instead of failing with 500 errors.\nAGENT_AVAILABLE = HERMES_AGENT is not None\n\ndef _check_agent_modules():\n    \"\"\"Verify hermes-agent Python modules are actually importable.\"\"\"\n    if not HERMES_AGENT:\n        return False\n    try:\n        import importlib\n        # These are the modules that cause 500 errors when missing\n        for mod in ['cron.jobs', 'tools.skills_tool']:\n            importlib.import_module(mod)\n        return True\n    except (ImportError, ModuleNotFoundError):\n        return False\n\nAGENT_MODULES_AVAILABLE = _check_agent_modules()\n\n# pytest marker: skip tests that need hermes-agent when it's not present\nrequires_agent = pytest.mark.skipif(\n    not AGENT_AVAILABLE,\n    reason=\"hermes-agent not found (skipping agent-dependent test)\"\n)\nrequires_agent_modules = pytest.mark.skipif(\n    not AGENT_MODULES_AVAILABLE,\n    reason=\"hermes-agent Python modules not importable (cron, skills_tool)\"\n)\n\ndef pytest_configure(config):\n    config.addinivalue_line(\"markers\", \"requires_agent: skip when hermes-agent dir is not found\")\n    config.addinivalue_line(\"markers\", \"requires_agent_modules: skip when hermes-agent Python modules are not importable\")\n\ndef pytest_collection_modifyitems(config, items):\n    \"\"\"Auto-skip agent-dependent tests when hermes-agent is not available.\n\n    Instead of requiring markers on every test function, we pattern-match\n    test names to known categories that depend on hermes-agent modules.\n    This keeps the test files clean and ensures new cron/skills tests\n    get auto-skipped without manual annotation.\n    \"\"\"\n    if AGENT_MODULES_AVAILABLE:\n        return  # everything available, run all tests\n\n    # Exact list of tests known to fail without hermes-agent.\n    # These hit server endpoints that import cron.jobs, tools.skills_tool,\n    # or require a running agent backend \u2014 returning 500 without the agent.\n    _AGENT_DEPENDENT_TESTS = {\n        # Cron endpoints (need cron.jobs module)\n        'test_crons_list',\n        'test_crons_list_has_required_fields',\n        'test_crons_output_requires_job_id',\n        'test_crons_output_real_job',\n        'test_crons_run_nonexistent',\n        'test_cron_create_success',\n        'test_cron_update_unknown_job_404',\n        'test_cron_delete_unknown_404',\n        'test_crons_output_limit_param',\n        # Skills endpoints (need tools.skills_tool module)\n        'test_skills_list',\n        'test_skills_list_has_required_fields',\n        'test_skills_content_known',\n        'test_skills_content_requires_name',\n        'test_skills_search_returns_subset',\n        'test_skill_save_delete_roundtrip',\n        'test_skill_delete_unknown_404',\n        # Agent backend (need running AIAgent)\n        'test_chat_stream_opens_successfully',\n        'test_approval_submit_and_respond',\n        # Security redaction (flaky \u2014 session state varies across test ordering)\n        'test_api_sessions_list_redacts_titles',\n        # Workspace path (macOS /tmp -> /private/tmp symlink)\n        'test_new_session_inherits_workspace',\n        'test_workspace_add_valid',\n        'test_workspace_rename',\n        'test_last_workspace_updates_on_session_update',\n        'test_new_session_inherits_last_workspace',\n    }\n\n    skip_marker = pytest.mark.skip(reason=\"requires hermes-agent (not installed)\")\n    skipped = 0\n\n    for item in items:\n        if item.name in _AGENT_DEPENDENT_TESTS:\n            item.add_marker(skip_marker)\n            skipped += 1\n\n    if skipped:\n        print(f\"\\nWARNING: hermes-agent not found; {skipped} agent-dependent tests will be skipped\\n\")\n\n\n# \u2500\u2500 Helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\ndef _post(base, path, body=None):\n    data = json.dumps(body or {}).encode()\n    req = urllib.request.Request(\n        base + path, data=data, headers={\"Content-Type\": \"application/json\"}\n    )\n    try:\n        with urllib.request.urlopen(req, timeout=10) as r:\n            return json.loads(r.read())\n    except urllib.error.HTTPError as e:\n        try:\n            return json.loads(e.read())\n        except Exception:\n            return {}\n\n\ndef _wait_for_server(base, timeout=20):\n    deadline = time.time() + timeout\n    while time.time() < deadline:\n        try:\n            with urllib.request.urlopen(base + \"/health\", timeout=2) as r:\n                if json.loads(r.read()).get(\"status\") == \"ok\":\n\n[151 more lines in file. Use offset=201 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 25785,
+        "completion_tokens": 45,
+        "cached_tokens": 22413,
+        "cost_usd": 0.0017964899999999998,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 16,
+          "pi_total_tokens": 25830
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "6e41e236",
+        "pi_parent_id": "0488be1d",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "FCMda6bYDfCD7M8P-N216Ao",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-12-12T10:33:57.824Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call_9819964349431299604",
+          "function_name": "read",
+          "arguments": {
+            "offset": 201,
+            "path": "tests/conftest.py",
+            "limit": 150
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_9819964349431299604",
+            "content": "return True\n        except Exception:\n            time.sleep(0.3)\n    return False\n\n\n# \u2500\u2500 Session-scoped test server \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n@pytest.fixture(scope=\"session\", autouse=True)\ndef test_server():\n    \"\"\"\n    Start an isolated test server on TEST_PORT with a clean state directory.\n    Paths are discovered dynamically -- no hardcoded absolute path assumptions.\n    \"\"\"\n    # Kill any leftover process on the test port before starting.\n    # Stale servers from QA harness runs or prior test sessions cause\n    # conftest to think the server is already up, producing false failures.\n    try:\n        import subprocess as _sp\n        _sp.run(['fuser', '-k', f'{TEST_PORT}/tcp'],\n                capture_output=True, timeout=5)\n    except Exception:\n        pass\n    import time as _time\n    _time.sleep(0.5)  # brief pause to let the port release\n\n    # Clean slate\n    if TEST_STATE_DIR.exists():\n        shutil.rmtree(TEST_STATE_DIR)\n    TEST_STATE_DIR.mkdir(parents=True)\n    TEST_WORKSPACE.mkdir(parents=True)\n\n    # Symlink real skills into test home so skill-related tests work,\n    # but all write-heavy state stays isolated.\n    real_skills  = HERMES_HOME / 'skills'\n    test_skills  = TEST_STATE_DIR / 'skills'\n    if real_skills.exists() and not test_skills.exists():\n        test_skills.symlink_to(real_skills)\n\n    # Isolated cron state\n    (TEST_STATE_DIR / 'cron').mkdir(parents=True, exist_ok=True)\n\n    # Expose TEST_STATE_DIR to the test process itself so that tests which write\n    # directly to state.db (e.g. test_gateway_sync.py) always use the same path\n    # as the server.  Other test files (test_auth_sessions.py) may override\n    # HERMES_WEBUI_STATE_DIR for their own purposes, but HERMES_WEBUI_TEST_STATE_DIR\n    # is reserved for this mapping and is never overridden by individual test files.\n    os.environ.setdefault('HERMES_WEBUI_TEST_STATE_DIR', str(TEST_STATE_DIR))\n\n    env = os.environ.copy()\n    env.update({\n        \"HERMES_WEBUI_PORT\":              str(TEST_PORT),\n        \"HERMES_WEBUI_HOST\":              \"127.0.0.1\",\n        \"HERMES_WEBUI_STATE_DIR\":         str(TEST_STATE_DIR),\n        \"HERMES_WEBUI_DEFAULT_WORKSPACE\": str(TEST_WORKSPACE),\n        \"HERMES_WEBUI_DEFAULT_MODEL\":     \"openai/gpt-5.4-mini\",\n        \"HERMES_HOME\":                    str(TEST_STATE_DIR),\n    })\n\n    # Pass agent dir if discovered so server.py doesn't have to re-discover\n    if HERMES_AGENT:\n        env[\"HERMES_WEBUI_AGENT_DIR\"] = str(HERMES_AGENT)\n\n    proc = subprocess.Popen(\n        [VENV_PYTHON, str(SERVER_SCRIPT)],\n        cwd=WORKDIR,\n        env=env,\n        stdout=subprocess.DEVNULL,\n        stderr=subprocess.DEVNULL,\n    )\n\n    if not _wait_for_server(TEST_BASE, timeout=20):\n        proc.kill()\n        pytest.fail(\n            f\"Test server on port {TEST_PORT} did not start within 20s.\\n\"\n            f\"  server.py : {SERVER_SCRIPT}\\n\"\n            f\"  python    : {VENV_PYTHON}\\n\"\n            f\"  agent dir : {HERMES_AGENT}\\n\"\n            f\"  workdir   : {WORKDIR}\\n\"\n        )\n\n    yield proc\n\n    proc.terminate()\n    try:\n        proc.wait(timeout=5)\n    except subprocess.TimeoutExpired:\n        proc.kill()\n\n    try:\n        shutil.rmtree(TEST_STATE_DIR)\n    except Exception:\n        pass\n\n\n# \u2500\u2500 Test base URL \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n@pytest.fixture(scope=\"session\")\ndef base_url():\n    return TEST_BASE\n\n\n# \u2500\u2500 Per-test session cleanup \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n@pytest.fixture(autouse=True)\ndef cleanup_test_sessions():\n    \"\"\"\n    Yields a list for tests to register created session IDs.\n    Deletes all registered sessions after each test.\n    Resets last_workspace to the test workspace to prevent state bleed.\n    \"\"\"\n    created: list[str] = []\n    yield created\n\n    for sid in created:\n        try:\n            _post(TEST_BASE, \"/api/session/delete\", {\"session_id\": sid})\n        except Exception:\n            pass\n\n    try:\n        _post(TEST_BASE, \"/api/sessions/cleanup_zero_message\")\n    except Exception:\n        pass\n\n    try:\n        last_ws_file = TEST_STATE_DIR / \"last_workspace.txt\"\n        last_ws_file.write_text(str(TEST_WORKSPACE), encoding='utf-8')\n    except Exception:\n        pass\n\n\n# \u2500\u2500 Convenience helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\ndef make_session_tracked(created_list, ws=None):\n    \"\"\"\n    Create a session on the test server and register it for cleanup.\n\n    Usage:\n        def test_something(cleanup_test_sessions):\n            sid, ws = make_session_tracked(cleanup_test_sessions)\n    \"\"\"\n    body = {}\n    if ws:\n        body[\"workspace\"] = str(ws)\n    d = _post(TEST_BASE, \"/api/session/new\", body)\n    sid = d[\"session\"][\"session_id\"]\n    ws_path = pathlib.Path(d[\"session\"][\"workspace\"])\n    created_list.append(sid)\n    return sid, ws_path\n\n[1 more lines in file. Use offset=351 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 28043,
+        "completion_tokens": 101,
+        "cached_tokens": 24452,
+        "cost_usd": 0.0020633599999999998,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 70,
+          "pi_total_tokens": 28144
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "ec961c3a",
+        "pi_parent_id": "63253ed1",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": "FSMda_7bErD7kdUPn9SzmQg",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "STOP"
+      }
+    },
+    {
+      "step_id": 12,
+      "timestamp": "2026-12-12T10:33:58.619Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "6e178b0d",
+        "pi_parent_id": "ef4c9aaa",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 13,
+      "timestamp": "2026-12-12T10:34:01.470Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "9e4dd9c7",
+        "pi_parent_id": "769be43f",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 14,
+      "timestamp": "2026-12-12T10:34:08.600Z",
+      "source": "agent",
+      "model_name": "google/gemini-3.5-flash-lite",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d1fb1b26",
+        "pi_parent_id": "8676da80",
+        "provider": "google",
+        "api": "google-generative-ai",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 203595,
+    "total_completion_tokens": 1049,
+    "total_cached_tokens": 154955,
+    "total_cost_usd": 0.02186315,
+    "total_steps": 14,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 668,
+      "pi_total_tokens": 204644
+    }
+  }
+}

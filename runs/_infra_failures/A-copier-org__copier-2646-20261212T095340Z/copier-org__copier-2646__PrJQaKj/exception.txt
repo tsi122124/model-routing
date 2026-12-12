@@ -1,0 +1,47 @@
+Traceback (most recent call last):
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 614, in run
+    await self._prepare()
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 664, in _prepare
+    await self._setup_agent()
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 1931, in _setup_agent
+    await asyncio.wait_for(
+    ...<2 lines>...
+    )
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\python\cpython-3.13-windows-x86_64-none\Lib\asyncio\tasks.py", line 507, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1196, in setup
+    await self.install(environment)
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\pi.py", line 273, in install
+    await self.exec_as_agent(
+    ...<8 lines>...
+    )
+  File "C:\Users\Tsion Habtesilassei\Desktop\TRP\Week-1\harbor_agent\pinned_pi.py", line 27, in exec_as_agent
+    return await super().exec_as_agent(environment, command, env=env, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1126, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+        environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Tsion Habtesilassei\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NonZeroAgentExitCodeError: Command failed (exit 1): set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+stdout:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    ... [101849 chars truncated] ... hoton-node-0.3.4.tgz failed, reason: Client network socket disconnected before secure TLS connection was established
+npm error network This is a problem related to network connectivity.
+npm error network In most cases you are behind a proxy or have bad network settings.
+npm error network
+npm error network If you are behind a proxy, please make sure that the
+npm error network 'proxy' config is set properly.  See: 'npm help config'
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-12T09_40_01_294Z-debug-0.log
+
+stderr: None

@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "44df5c75-4ae7-4a43-91cb-f122c16af477",
+    "started_at": "2026-12-12T13:20:21.747524",
+    "updated_at": "2026-12-12T13:27:49.051490",
+    "finished_at": "2026-12-12T13:27:49.051490",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__router/auto__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "copier-org__copier-2646__gD7FYCS"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 511121,
+        "n_cache_tokens": 359104,
+        "n_output_tokens": 1772,
+        "cost_usd": 0.05069098
+    }
+}
