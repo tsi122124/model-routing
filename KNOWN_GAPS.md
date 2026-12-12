@@ -68,4 +68,16 @@ Pi's online install (nvm, Node, npm) also kept failing with network errors befor
 
 ## Sub-tasks (level 2)
 
-The `subtask` tool (policy 0.3.0) is built and unit-tested: 6 tests, 30 in total, and Pi loads it. It was not in `plugin/` during the held-out runs, because the plugin was frozen at 0.2.0 before the first Best run. No held-out result uses sub-tasks. A sub-task's child process counts its requests against the parent's budget. It does not yet share a limiter with other runs on the same key, which is the failure in my scenario S2.
+- **Not in the held-out runs.** The `subtask` tool (policy 0.3.0) was added to `plugin/` after all held-out runs finished, because the plugin was frozen at 0.2.0 before the first Best run. No held-out result uses sub-tasks.
+- **Tested on two small practice fixtures only**, not on SWE-rebench tasks. See [evidence/subtask-live/](evidence/subtask-live/).
+  - A sub-task ran on the cheap model with only its spec and fixed a bug.
+  - A sub-task touching `auth/` was sent to the strong model by the floor.
+  - Whether sub-tasks lower cost on real tasks is not measured.
+  - In those tests the parent started on the strong model, a test setting.
+- **The live test found a bug, now fixed.** The child limit counted an aborted, zero-token message as a request, so `requests_sent` went one over budget (cheap 5 of 4). After the fix, a child capped at 3 made 3 requests and the run stopped at 6 of 6.
+- **No shared limiter.** A sub-task's requests count against the parent's budget, but not against other runs on the same key. That is the failure in my scenario S2.
+- **The parent agent decides when to delegate.** Nothing in the policy makes it use sub-tasks. In the tests I asked for one in the prompt.
+
+## Harbor's turn cap
+
+Harbor's `max_turns` helper aborts in `turn_end`, so one more turn starts. Every B run made 9 requests and ended with a 10th, `aborted` message with 0 input and 0 output tokens. `make_results.py` counts it, so B shows 10 requests per task. A's runs all ended on provider errors before their cap.

@@ -52,11 +52,11 @@ Pi has no permission prompts, and its extensions run with full access, so I only
 
 ## Run
 
-Unit tests (24):
+Unit tests (30):
 
 ```powershell
 cd plugin
-node --test --experimental-strip-types test/policy.test.ts test/context.test.ts
+node --test --experimental-strip-types test/policy.test.ts test/context.test.ts test/subtask.test.ts
 ```
 
 One task with the router:
@@ -94,7 +94,8 @@ Held-out results are in [RESULTS.md](RESULTS.md), built by `scripts/make_results
 
 - Pi `@earendil-works/pi-coding-agent` 1.8.0
 - Harbor 0.28.0, dataset `swe-rebench-leaderboard`
-- Router policy 0.2.0 for all held-out runs, fingerprinted in [evidence/plugin-0.2.0.sha256](evidence/plugin-0.2.0.sha256)
+- Router policy 0.2.0 for all held-out runs (commit `873882c`), fingerprinted in [evidence/plugin-0.2.0.sha256](evidence/plugin-0.2.0.sha256)
+- Router policy 0.3.0 in `plugin/` now. It adds sub-tasks, tested on practice fixtures only ([evidence/subtask-live/](evidence/subtask-live/))
 
 ## Credits
 

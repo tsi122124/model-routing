@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "enabled": true,
   "engine": "session_rules",
   "start_tier": "cheap",
@@ -46,6 +46,7 @@
     "on_errors": ["429", "503", "overloaded", "high demand"]
   },
   "request_budget": { "cheap": null, "strong": null },
+  "subtask": { "enabled": true, "default_tier": "cheap", "max_turns": 12 },
   "first_call_overhead_tokens": 1638,
   "first_call_overhead_source": "Pi's system prompt and tool definitions, which route() does not see in request.messages. Measured in an end-to-end Pi run: call 1 reported 1,681 prompt tokens against 43 estimated from messages. From call 2 the estimate starts from the last reported prompt, so this applies to call 1 only."
 }

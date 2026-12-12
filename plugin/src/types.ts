@@ -40,6 +40,8 @@ export interface Policy {
   request_budget: Record<Tier, number | null>;
   /** System prompt and tool definitions, added to the first call's estimate only. */
   first_call_overhead_tokens: number;
+  /** Level 2: sub-tasks in a fresh Pi with a written spec. */
+  subtask: { enabled: boolean; default_tier: Tier; max_turns: number };
 }
 
 /** What the router can see about the session before a call. Built by signals.ts. */

@@ -2,7 +2,7 @@
 
 The policy is one file, [plugin/policy.json](plugin/policy.json). The code that applies it is `decide()` in [plugin/src/policy.ts](plugin/src/policy.ts). An engine only suggests a tier. The policy makes the final choice, and every rule that changes the answer writes its name into `rules_fired` in the decision trace.
 
-Held-out runs use version **0.2.0**. It was frozen before the first held-out Best run. The SHA-256 of every plugin file is in [evidence/plugin-0.2.0.sha256](evidence/plugin-0.2.0.sha256).
+Held-out runs use version **0.2.0** (commit `873882c`). It was frozen before the first held-out Best run. The SHA-256 of every plugin file is in [evidence/plugin-0.2.0.sha256](evidence/plugin-0.2.0.sha256). The current `plugin/` is 0.3.0, which adds sub-tasks (see the changelog). The rules below are the same in both versions.
 
 ## Models
 
@@ -71,4 +71,8 @@ The Harbor agent writes `run-config.json` next to the plugin. It holds the trace
 - Signals: test runs before the first edit no longer count as failed commands.
 - Router: before a Gemini request, tool calls written by another model get Google's `skip_thought_signature_validator` marker. See [DESIGN.md](DESIGN.md).
 
-**0.3.0** (built, not yet in `plugin/`, not used in any held-out run). Adds a `subtask` tool with its own tier choice: the policy default, then the quota guard, then floors. See [KNOWN_GAPS.md](KNOWN_GAPS.md).
+**0.3.0** (current `plugin/`, added after all held-out runs finished, and not used in any of them). The held-out runs used 0.2.0, which is commit `873882c`.
+- Adds a `subtask` tool (`subtask` in policy.json: on, default tier cheap, at most 12 turns). Code: `src/subtask.ts`, `router.ts`, `subtask-limit.ts`.
+- A sub-task's tier is chosen in this order: the policy default (`subtask_default`), then the quota guard (`quota_guard:<tier>_exhausted`), then floors on the spec's files and goal (`floor:<path>`). If the chosen tier has no budget left, the tool refuses (`subtask_refused`).
+- The child Pi gets at most the smaller of `max_turns` and the tier's remaining budget. `subtask-limit.ts` stops it in `turn_start`, before the request is sent.
+- Tested live on practice fixtures only. See [evidence/subtask-live/](evidence/subtask-live/).

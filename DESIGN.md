@@ -15,7 +15,7 @@ Pi 1.8.0 --model router/auto --extension plugin/router.ts
    agent_settled             receipt.json
 ```
 
-`router.ts` only wires things to Pi. The logic is in plain functions with no Pi dependency (`policy.ts`, `engines.ts`, `estimator.ts`, `signals.ts`, `context.ts`), and those are what the 24 unit tests cover.
+`router.ts` only wires things to Pi. The logic is in plain functions with no Pi dependency (`policy.ts`, `engines.ts`, `estimator.ts`, `signals.ts`, `context.ts`, `subtask.ts`), and those are what the 30 unit tests cover.
 
 ## Engines and the policy
 
@@ -26,7 +26,14 @@ I kept engines rule-based on purpose. An LLM classifier would add a request per 
 ## Routing levels and the context each one gets
 
 - **Per call** (held-out runs). `route()` runs before every request. It sees Pi's full message list and the router state from the previous call. The chosen model receives the full conversation, so nothing is lost except what a switch loses (below).
-- **Per sub-task** (version 0.3.0, built but not in held-out runs). The main agent calls a `subtask` tool. The child Pi process receives only a written spec: goal, files, what was tried, constraints and a done-when test. It cannot see the parent conversation. This is the one place a switch is free, because the child starts with an empty cache anyway.
+- **Per sub-task** (policy 0.3.0, added after the held-out runs and tested on practice fixtures only).
+  - The main agent calls a `subtask` tool.
+  - The child Pi process receives only a written spec: goal, files, what was tried, constraints and a done-when test. It cannot see the parent conversation. In the live test the spec was about 130 tokens.
+  - This is the one place a switch is free, because the child starts with an empty cache anyway.
+  - The child's tier comes from the policy default, the quota guard, then floors on the spec's files.
+  - Its requests and usage count in the parent's budget and receipt.
+  - It is capped at the smaller of `max_turns` and the remaining budget. The cap stops the child in `turn_start`, before a request is sent.
+  - Stopping in `turn_end`, as Harbor's max-turns helper does, lets one more turn start. That shows up as an aborted message with zero tokens: in my B runs, a 9-turn cap gave 10 messages.
 - **Thinking level** is fixed per tier (medium). I did not route on it, because O4 showed that changing only the thinking level on Gemini also lost the cache once.
 
 ## Switch-cost model

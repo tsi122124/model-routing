@@ -1,6 +1,7 @@
 // Router extension for Pi 1.8.0: wires the policy, engines and estimator into Pi.
 // route() decides before every LLM request. message_end records what the provider reported.
 // session_compact marks the cache cold. /route explains decisions, /route off pins one model.
+import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,9 @@ import { engineByName } from "./src/engines.ts";
 import { callCost, isCacheWarm, observedHitShare, prefixCost } from "./src/estimator.ts";
 import { decide, loadPolicy } from "./src/policy.ts";
 import { estimateTokens, extractFeatures } from "./src/signals.ts";
-import type { Decision, RouterState, Tier } from "./src/types.ts";
+import { buildSpec, chooseSubtaskTier, type SubtaskParams } from "./src/subtask.ts";
+import type { Decision, ModelSpec, RouterState, Tier } from "./src/types.ts";
+import { Type } from "typebox";
 
 const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url));
 
@@ -147,6 +150,63 @@ export default function (pi: any) {
     },
   });
 
+
+  // Level 2: sub-tasks. The child Pi gets only the written spec, so its context starts cold and
+  // the model is chosen once at the start with no switch cost. Its requests count against this
+  // run's budget, and its usage goes into the receipt.
+  let subtasks = 0;
+  if (policy.subtask?.enabled) {
+    pi.registerTool({
+      name: "subtask",
+      label: "Sub-task",
+      description: "Hand one self-contained piece of work to a fresh agent that sees only the spec you write here, not this conversation. Returns its summary.",
+      promptSnippet: "Delegate a self-contained piece of work to a fresh agent with a written spec",
+      promptGuidelines: [
+        "Use subtask only for a self-contained piece of work with a clear done-when check, such as one function or one file. The subtask agent cannot see this conversation, so put the goal, the files, what was tried and the check in its spec.",
+      ],
+      parameters: Type.Object({
+        goal: Type.String({ description: "What the sub-task must achieve, in one or two sentences." }),
+        files: Type.Array(Type.String(), { description: "Paths of the files the sub-task needs." }),
+        tried: Type.Optional(Type.String({ description: "What has already been tried, and what happened." })),
+        constraints: Type.Optional(Type.String({ description: "Rules the sub-task must keep, e.g. do not change tests." })),
+        acceptance: Type.String({ description: "How the sub-task knows it is done, e.g. a test command that must pass." }),
+      }),
+      async execute(_toolCallId: string, params: SubtaskParams, signal: AbortSignal) {
+        subtasks += 1;
+        const id = subtasks;
+        const choice = chooseSubtaskTier(policy, params, budgetLeft());
+        if (choice.stop) {
+          trace({ type: "subtask_refused", subtask: id, rules_fired: choice.rulesFired, requests_sent: { ...requestsSent }, request_budget: budget });
+          return { content: [{ type: "text", text: "subtask refused: no request budget left for any allowed model." }], details: { refused: true } };
+        }
+        const spec = buildSpec(params);
+        const model = policy.models[choice.tier];
+        const left = budgetLeft()[choice.tier];
+        const maxTurns = left === null ? policy.subtask.max_turns : Math.min(policy.subtask.max_turns, left);
+        trace({
+          type: "subtask_start", subtask: id, tier: choice.tier, model: `${model.provider}/${model.id}`, rules_fired: choice.rulesFired,
+          context: "written spec only, no parent history", spec_tokens_estimate: estimateTokens([{ content: spec }]), max_turns: maxTurns,
+        });
+        const child = await runChild(spec, model, maxTurns, signal);
+        requestsSent[choice.tier] += child.requests;
+        const usd = callCost(child.usage, model);
+        Object.assign(seen[choice.tier], {
+          cached: seen[choice.tier].cached + child.usage.cacheRead,
+          prompt: seen[choice.tier].prompt + child.usage.input + child.usage.cacheRead + child.usage.cacheWrite,
+          output: seen[choice.tier].output + child.usage.output, calls: seen[choice.tier].calls + child.requests, usd: seen[choice.tier].usd + usd,
+        });
+        trace({
+          type: "subtask_end", subtask: id, model: `${model.provider}/${model.id}`, requests: child.requests, usage: child.usage,
+          list_cost_usd: usd, exit_code: child.exitCode, answered: child.finalText.length > 0, stderr_tail: child.stderrTail,
+        });
+        return {
+          content: [{ type: "text", text: child.finalText || "(the sub-task ended without a summary)" }],
+          details: { tier: choice.tier, requests: child.requests, list_cost_usd: usd },
+        };
+      },
+    });
+  }
+
   // After each call: what the provider reported, priced at list price, next to the estimate.
   pi.on("message_end", (event: any, ctx: any) => {
     const message = event.message;
@@ -243,6 +303,7 @@ export default function (pi: any) {
       model_mix: { cheap: seen.cheap.calls, strong: seen.strong.calls },
       requests_sent: { ...requestsSent },
       request_budget: budget,
+      subtasks,
       switches,
       median_latency_ms: median(latencies),
       calls_over_latency_target: latencies.filter((ms) => ms > policy.latency_target_ms_per_call).length,
@@ -252,6 +313,54 @@ export default function (pi: any) {
       estimate_note: "Estimate: same tokens priced on the strong model at its cache-hit share. Not a measured run.",
     };
   }
+}
+
+interface ChildResult {
+  finalText: string;
+  requests: number;
+  usage: { input: number; cacheRead: number; cacheWrite: number; output: number };
+  exitCode: number | null;
+  stderrTail: string;
+}
+
+/** Run a child Pi on the spec, the way Pi's examples/extensions/subagent does: JSON mode, no session. */
+function runChild(spec: string, model: ModelSpec, maxTurns: number, signal?: AbortSignal): Promise<ChildResult> {
+  const args = ["--mode", "json", "-p", "--no-session", "--provider", model.provider, "--model", model.id,
+    "--thinking", model.thinking, "--extension", join(PLUGIN_DIR, "subtask-limit.ts"), spec];
+  const script = process.argv[1];
+  const [command, commandArgs] = script && existsSync(script) ? [process.execPath, [script, ...args]] : ["pi", args];
+  const result: ChildResult = { finalText: "", requests: 0, usage: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 }, exitCode: null, stderrTail: "" };
+  return new Promise((resolve) => {
+    const proc = spawn(command, commandArgs, { env: { ...process.env, SUBTASK_MAX_TURNS: String(maxTurns) }, stdio: ["ignore", "pipe", "pipe"] });
+    let buffer = "";
+    proc.stdout.on("data", (chunk: Buffer) => {
+      buffer += chunk.toString();
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        let event: any;
+        try { event = JSON.parse(line); } catch { continue; }
+        const message = event?.message;
+        if (event?.type !== "message_end" || message?.role !== "assistant") continue;
+        const u = message.usage ?? {};
+        // subtask-limit.ts aborts the next turn in turn_start, before its request is sent. Pi still
+        // emits an aborted assistant message with zero usage for it, which is not a request.
+        const notSent = message.stopReason === "aborted" && !u.input && !u.output && !u.cacheRead && !u.cacheWrite;
+        if (notSent) continue;
+        result.requests += 1;
+        result.usage.input += u.input ?? 0;
+        result.usage.cacheRead += u.cacheRead ?? 0;
+        result.usage.cacheWrite += u.cacheWrite ?? 0;
+        result.usage.output += u.output ?? 0;
+        const text = (message.content ?? []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("\n").trim();
+        if (text) result.finalText = text;
+      }
+    });
+    proc.stderr.on("data", (chunk: Buffer) => { result.stderrTail = (result.stderrTail + chunk.toString()).slice(-500); });
+    signal?.addEventListener("abort", () => proc.kill("SIGTERM"), { once: true });
+    proc.on("error", (error) => { result.stderrTail = String(error); resolve(result); });
+    proc.on("close", (code) => { result.exitCode = code; resolve(result); });
+  });
 }
 
 function median(values: number[]): number | null {
