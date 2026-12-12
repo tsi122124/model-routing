@@ -100,6 +100,25 @@ The cause is in my estimator. It prices a warm call with one cache-hit share per
   - No step down took effect in these runs (see below), so this is computed from the policy prices and measured shares, not observed.
 - **Step up, cheap to strong:** it never pays in cost. The first strong call costs $0.30 per million prefix tokens, against about $0.019 to stay warm on cheap at h = 0.77, which is 15.6 times as much. A step up is a quality decision, and its price is what the router logs.
 
+### Worked example: fusesoc, calls 9 and 10
+
+Every value below is a field in [traces/olofk__fusesoc-776_interface.jsonl](traces/olofk__fusesoc-776_interface.jsonl). To print it with line numbers:
+
+```
+python scripts/show_decision.py traces/olofk__fusesoc-776_interface.jsonl 10
+```
+
+**Call 10, switch from cheap to strong** (decision on line 20, provider usage on line 22):
+
+- Prefix: 11,200 tokens estimated (`estimate.prefixTokens`).
+- Idle gap: 28 ms since the last cheap call (decision `ts` minus `state_before.lastCallAt`), against a 300 s cache TTL, so cheap was warm (`estimate.cacheWarm: true`).
+- Write pricing: `cache_write` is $0 per million for both models (`plugin_loaded`, line 1), so writes add nothing to either side.
+- Stay on cheap: $0.000271 (`estimate.stayUsd`). Switch to strong with a cold cache: $0.003360 (`estimate.switchUsd`, 11,200 × $0.30 per million). That is 12.4 times as much, and `paybackCalls` is null: it never pays back in cost.
+- Why it switched anyway: the engine asked for strong, "same file edited 3+ times without passing tests". No policy rule changed that (`rules_fired: []`). This is the run that passed.
+- Provider check (usage line 22): 11,261 prompt tokens reported, all uncached (`cacheRead: 0`), so the estimate was 0.5% low and the cold cache was real. Input cost $0.003378 actual against $0.003360 estimated, a ratio of 0.99.
+
+**Call 9, stay on cheap** (decision on line 18, usage on line 19): 11,005 tokens estimated, 11,001 reported, of which 10,560 were cache reads. The stay estimate was $0.000284 against $0.000128 actual, a ratio of 2.23. This is the stay overstatement in the table above.
+
 ## What the router did
 
 Read from `agent/router/traces.jsonl` in each Best run.
